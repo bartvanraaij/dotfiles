@@ -1,7 +1,11 @@
-import { View, div } from "gpui-kit";
+import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { agents, panes, spaces, run, theme, settings, checking, props, layout, shared, setShared, home, readTextFile } from "herdr";
 import { LIMITS, CONTEXT, level, levelColor, readLimit, readContext, logoColor, untilText, resetText, tokensText } from "./usage.js";
+import { readCacheState, cacheLabel, readWindowTotals, CACHE_ICON, ICE } from "./cache.js";
+
+// A cache label's color: warm green, cooling (keep-alive ended) yellow, cold red, as the limit bars use them.
+const cacheColor = (lvl, t) => (lvl === "cold" ? ICE : t.dim);
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -66,7 +70,7 @@ function projectHeader(project, fill, active, t, base) {
 
 export default class ClaudeUsage extends View {
   init(_props, cx) {
-    this.limits = {}; this.context = {}; this.sessions = {}; this.shownKey = "";
+    this.limits = {}; this.context = {}; this.cache = {}; this.totals = null; this.totalsAt = 0; this.sessions = {}; this.shownKey = "";
     this.button = Boolean(props()?.button);
     if (checking()) return;
     if (this.button) this.registerPanel();
@@ -80,16 +84,25 @@ export default class ClaudeUsage extends View {
     this.loading = true;
     cx.spawn(async (cx) => {
       try {
-        const limits = {}, context = {};
-        let sessions = {};
+        const limits = {}, context = {}, cache = {};
+        let sessions = {}, totals = this.totals;
         for (const name of Object.keys(LIMITS)) limits[name] = await readLimit(name);
         if (!this.button) {
-          for (const a of agents().filter(isClaude)) context[a.address] = await readContext(a.address);
+          for (const a of agents().filter(isClaude)) {
+            context[a.address] = await readContext(a.address);
+            cache[a.address] = await readCacheState(a.address);
+          }
           try { sessions = JSON.parse(await readTextFile(LIVE()) ?? "{}") ?? {}; } catch {}
+          // The ledger files are re-read every 15 seconds (Herdr's fs has no stat to see what changed).
+          const now = Date.now() / 1000;
+          if (now - this.totalsAt >= 15) {
+            this.totalsAt = now;
+            totals = await readWindowTotals(limits.five ? limits.five.reset - LIMITS.five.seconds : now - LIMITS.five.seconds, now);
+          }
         }
-        const key = JSON.stringify([limits, context, sessions, Math.floor(Date.now() / 60000)]);
+        const key = JSON.stringify([limits, context, cache, totals, sessions, Math.floor(Date.now() / 60000)]);
         if (key === this.shownKey) return;
-        this.shownKey = key; this.limits = limits; this.context = context; this.sessions = sessions;
+        this.shownKey = key; this.limits = limits; this.context = context; this.cache = cache; this.totals = totals; this.sessions = sessions;
         cx.notify();
       } finally { this.loading = false; }
     });
@@ -180,6 +193,7 @@ export default class ClaudeUsage extends View {
   // or the Claude session's own (muted); the folder stays whole and a long title truncates.
   contextRow(a, t, { title, muted = false, spaced = false }) {
     const c = this.context[a.address], used = c?.used == null ? null : Math.round(c.used);
+    const label = cacheLabel(this.cache[a.address], a.status, Date.now() / 1000);
     const own = claudeTitle(a), folder = folderOf(a);
     // A work session nobody named carries its folder's name: the folder isn't repeated after it.
     if (title === folder) title = null;
@@ -194,11 +208,30 @@ export default class ClaudeUsage extends View {
         .when(Boolean(title), (el) => el
           .child(div().flex_shrink(1).min_w(0).truncate().text_color(muted ? t.muted : t.foreground).child(title))
           .child(div().flex_none().text_color(t.muted).child("·")))
-        .child(div().flex_none().max_w(160).truncate().text_color(title || muted ? t.muted : t.foreground).child(folder)))
+        .child(div().flex_none().max_w(160).truncate().text_color(title || muted ? t.muted : t.foreground).child(folder))
+        .when(Boolean(label), (el) => el.child(div().flex_1().min_w(0)).child(div().id(`ctx-${a.address}-cache`).flex_none().tooltip(label.tip)
+          .child(svg(`mods/claude-usage/${CACHE_ICON[label.level]}.svg`).size(13).text_color(cacheColor(label.level, t))))))
       .child(this.row(`ctx-${a.address}-row`, t, {
         pct: used, color: used == null ? t.dim : levelColor(level(used, CONTEXT), t),
         right: c?.tokens ? tokensText(c.tokens) : "",
       }));
+  }
+
+  // The cache side of the current 5-hour window, from cache-keeper's ledger: cold rebuilds and keep-alive pings
+  // with their cost. ≈ is input-token equivalents (base input price = 1).
+  cacheRows(t) {
+    const x = this.totals;
+    if (!x) return [div().px(10).text_size(11).text_color(t.dim).child("No cache data yet")];
+    const eq = (n) => `≈ ${tokensText(Math.round(n))}`;
+    const line = (id, label, count, tokens, cost, color) => h_flex().id(id).h(24).px(10).gap(12).items_center()
+      .child(div().flex_1().min_w(0).truncate().child(label))
+      .child(div().w(28).flex_none().text_right().font_semibold().text_color(color ?? t.foreground).child(String(count)))
+      .child(div().w(44).flex_none().text_right().text_size(11).text_color(t.muted).child(tokens ? tokensText(tokens) : ""))
+      .child(div().w(60).flex_none().text_right().text_size(11).text_color(t.muted).child(eq(cost)));
+    return [
+      line("cache-cold", "Cold rebuilds", x.cold.count, x.cold.tokens, x.cold.eq, x.cold.count ? ICE : t.muted),
+      line("cache-ping", "Keep-alive pings", x.ping.count, 0, x.ping.eq),
+    ];
   }
 
   // The tab bar button: toggles the usage panel like Files and Changes, and shows the 5-hour window.
@@ -234,6 +267,7 @@ export default class ClaudeUsage extends View {
       .child(v_flex().id("claude-usage-body").flex_1().min_h(0).overflow_y_scrollbar()
         .child(this.section(t, "Limits", [this.limitRow("five", t), this.limitRow("week", t)], { first: true }))
         .child(this.section(t, "Context", claudes.length ? this.contextGroups(claudes, t)
-          : [div().px(8).text_size(11).text_color(t.dim).child("No Claude sessions running")], { gap: 0 })));
+          : [div().px(8).text_size(11).text_color(t.dim).child("No Claude sessions running")], { gap: 0 }))
+        .child(this.section(t, "Cache, last 5 hours", this.cacheRows(t), { gap: 2 })));
   }
 }

@@ -7,10 +7,13 @@
 // terminal, and in that box whether it needs you. Click to switch, right-click for its menu, drag to reorder.
 // Herdr's own session order and agent order follow this list, so the keys that switch sessions or agents
 // go top to bottom here; the Dock icon counts the agents waiting for you.
+// Herdr's own sounds are off (settings.json "sounds"): the done and blocked sounds play here, so a keep-alive
+// ping from cache-keeper (~/.claude/mods/cache-keeper) stays silent, and its done column draws as idle.
 
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, ScrollHandle } from "gpui-base";
-import { spaces, machines, agents, panes, settings, run, openOverlay, hc, theme, shared, setShared, setAgentOrder, setBadge, layout, checking, home, readTextFile, writeTextFile } from "herdr";
+import { spaces, machines, agents, panes, settings, run, openOverlay, hc, theme, shared, setShared, setAgentOrder, setBadge, layout, checking, home, readTextFile, writeTextFile, playSound } from "herdr";
+import { nextUnseen, shownStatus } from "./done.js";
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -48,6 +51,8 @@ function sessionTitle(a) {
 }
 
 const isClaude = (p) => p.app === "claude-code" || p.program?.key === "claude";
+// cache-keeper's state for a Herdr terminal; `lastTurnPing` marks a turn that was only a keep-alive ping.
+const CACHE_STATE = (address) => `${home()}/.cache/claude-cache/state/${address}.json`;
 
 // Claude orange, as the claude-usage mod draws the ✻ logo (a mod can't import from another mod's folder).
 const claudeOrange = () => (settings().dark ? "#d97757" : "#c15f3c");
@@ -77,6 +82,9 @@ export default class Spaces extends View {
     this.scroll = ScrollHandle.new(); // the list's position: the active space is brought into view through it
     this.activeAt = -1; // the active space's place among the list's children (headers and rows), -1 when not drawn
     this.machines = [];
+    this.statuses = null; // agent address -> status at the last render, to notice changes
+    this.pings = {}; // agent address -> its last turn was a keep-alive ping
+    this.unseen = {}; // agent address -> real work finished that nobody has looked at (done.js)
     try {
       this.reconnecting = JSON.parse(localStorage.getItem("machines.reconnecting") ?? "{}");
       if (!this.reconnecting || typeof this.reconnecting !== "object" || Array.isArray(this.reconnecting)) this.reconnecting = {};
@@ -115,7 +123,8 @@ export default class Spaces extends View {
           const old = await readTextFile(LIVE()).catch(() => null);
           try { await writeTextFile(LIVE(), live, old); this.liveText = live; } catch {}
         }
-        if (changed) cx.notify();
+        // A ping's done column redraws as idle at the next sync.
+        if (changed || this.pingsChanged) { this.pingsChanged = false; cx.notify(); }
       } finally { this.syncing = false; }
     });
   }
@@ -361,12 +370,39 @@ export default class Spaces extends View {
     setAgentOrder(all.map((a, i) => ({ a, i }))
       .sort((x, y) => (place.get(x.a.space) ?? order.length) - (place.get(y.a.space) ?? order.length) || x.i - y.i)
       .map(({ a }) => a.address));
+    if (!checking()) this.statusSounds(all);
     const waiting = all.filter((a) => a.status === "blocked").length;
     const badge = waiting ? String(waiting) : null;
     if (badge !== this.badge) {
       this.badge = badge;
       setBadge(badge);
     }
+  }
+
+  // Plays Herdr's sounds on status changes, as Herdr does with its sounds on: blocked always, done only when
+  // the agent finished while you weren't looking (Herdr reports done only then). A ping's done is silent.
+  statusSounds(all) {
+    const prev = this.statuses;
+    this.statuses = new Map(all.map((a) => [a.address, a.status]));
+    for (const a of all) {
+      const was = prev?.get(a.address);
+      this.unseen[a.address] = nextUnseen(this.unseen[a.address] ?? false, a.status, null);
+      if (a.status === "blocked" && prev && was !== undefined && was !== "blocked") playSound("blocked");
+      if (a.status === "done" && was !== "done") this.readPing(a.address, prev && was !== undefined ? () => playSound("done") : null);
+    }
+  }
+
+  // Reads whether an agent's last turn was a ping; `play` runs when it wasn't.
+  readPing(address, play) {
+    readTextFile(CACHE_STATE(address))
+      .then((text) => JSON.parse(text ?? "{}")?.lastTurnPing === true)
+      .catch(() => false)
+      .then((ping) => {
+        if (this.pings[address] !== ping) { this.pings[address] = ping; this.pingsChanged = true; }
+        const unseen = nextUnseen(this.unseen[address] ?? false, "done", ping);
+        if (this.unseen[address] !== unseen) { this.unseen[address] = unseen; this.pingsChanged = true; }
+        if (!ping) play?.();
+      });
   }
 
   // Rows under a header per project (see projectGroups). The rail (a narrow sidebar) has no room for
@@ -442,8 +478,9 @@ export default class Spaces extends View {
       const columns = [];
       list.forEach((p, i) => {
         if (i) columns.push(div().w(1).h_full().flex_none().bg(color));
-        const fill = full && p.status === "blocked" ? mix(t.blocked, t.chrome, 0.5)
-          : full && p.status === "done" ? mix(t.done, t.chrome, 0.5)
+        const status = shownStatus(p.status, this.pings[p.terminal] ?? null, this.unseen[p.terminal] ?? false);
+        const fill = full && status === "blocked" ? mix(t.blocked, t.chrome, 0.5)
+          : full && status === "done" ? mix(t.done, t.chrome, 0.5)
           : isClaude(p) ? mix(color, t.chrome, 0.5) : null;
         columns.push(div().id(`pane-${p.pane}`).when(i < n - 1, (el) => el.w(width).flex_none()).when(i === n - 1, (el) => el.flex_1()).h_full().when(Boolean(fill), (el) => el.bg(fill))
           .when(full && p.status === "working", (el) => el.relative().child(div().absolute().top(0).bottom(0).left(0).right(0)

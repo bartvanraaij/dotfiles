@@ -34,14 +34,17 @@ record_usage "$HOME/.cache/claude-usage" "$five_pct" "$five_reset"
 record_usage "$HOME/.cache/claude-usage-7d" "$week_pct" "$week_reset"
 
 # Context fill per Herdr terminal (HC_TERMINAL_ID, e.g. t3), so the Herdr panel can match it to its agent.
+# compactAt: where Claude Code compacts, the smaller of settings.json's autoCompactWindow and the window.
 if [ -n "$HC_TERMINAL_ID" ]; then
   dir="$HOME/.cache/claude-context"
   mkdir -p "$dir"
+  compact_window=$(jq -r '.autoCompactWindow // empty' "$HOME/.claude/settings.json" 2>/dev/null)
   tmp=$(mktemp "$dir/.$HC_TERMINAL_ID.XXXXXX") &&
-    jq -c '{
+    jq -c --argjson cw "${compact_window:-null}" '.context_window.context_window_size as $size | {
       used: .context_window.used_percentage,
       tokens: .context_window.total_input_tokens,
-      size: .context_window.context_window_size,
+      size: $size,
+      compactAt: (if $cw != null and $size != null then ([$cw, $size] | min) else $size end),
       model: .model.display_name
     }' <<<"$input" >"$tmp" && mv "$tmp" "$dir/$HC_TERMINAL_ID"
 fi

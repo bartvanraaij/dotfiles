@@ -154,19 +154,18 @@ Directory `~/.cache/claude-cache/`. `$.fs` has `write` (whole file) but no appen
 
 All changes follow `~/.config/herdr-app/AGENTS.md`: shipped mods are never edited; new behaviour goes into clones. Every changed mod passes `herdr-app check`, and `herdr-app status` shows no errors.
 
-Shown state per Claude agent, from `state/<terminal>.json` and `agents()`, as a glyph without text; the details show on hover. Green, yellow and red stay for the usage limits (the user's call, 2026-12-01).
+Shown state per Claude agent, from `state/<terminal>.json` and `agents()`: a cache that pings no longer keep warm gets a yellow clock, a cold one a yellow warning triangle (⚠️ style), away from the context numbers; the details show on hover (the user's call, 2026-12-01, `~/.config/herdr-app/DESIGN-session-metrics.md`).
 
 | Condition | Glyph | Hover |
 |---|---|---|
 | status `working` | none | |
-| `now >= lastRequestAt + ttl` | snowflake, ice blue | Cache cold for 2h10m |
-| `now < keepWarmUntil` | none (the normal state) | |
-| keep-alive ended, `now < lastRequestAt + ttl` | crossed flame, dim | Keep-alive stopped, cache cold at 16:40 |
-| no keep-alive (5m), `now < lastRequestAt + ttl` | crossed flame, dim | Cache cold in 3m |
+| `now >= lastRequestAt + ttl` | warning triangle, yellow | Cache cold for 2h10m · the next prompt writes 222k again (≈ 444k) |
+| no ping left (`keepWarmUntil` null or `lastRequestAt` + 55 min ≥ `keepWarmUntil`), `now < lastRequestAt + ttl` | clock, yellow | Keep-alive stopped · cache cold in 20m (16:40) |
+| otherwise | none (pings keep it warm) | |
 | no state file | none | |
 
-1. `mods/claude-usage` (the user's own mod). Each Context row shows the cache state beside its size. A new Cache section totals the current 5-hour window from the ledger: window start is the 5-hour `resets_at` (from `~/.cache/claude-usage`) minus 5 hours, falling back to now minus 5 hours. It shows cold rebuilds (count, tokens, equivalents) and pings (count, equivalents). The ledger is read on the existing 5-second timer: today's folder and, when the window crosses midnight, yesterday's. A file is read again only when its size or mtime changed.
-2. `mods/my-pane`: a clone of the shipped `pane` (`herdr-app do mod.clone '{"name":"pane","as":"my-pane"}'`); `layouts/my-main.json` points the pane header at it. For a Claude agent it shows a small chip left of the split, zoom and close buttons: context size, the percentage of the context window (from `~/.cache/claude-context/<terminal>`), and the cache glyph. A done status with `lastTurnPing` shows as idle, unless real work finished before the ping and nobody has looked yet.
+1. `mods/claude-usage` (the user's own mod). A Context row shows the clock or the triangle at the right of its title. A new Cache section totals the current 5-hour window from the ledger: window start is the 5-hour `resets_at` (from `~/.cache/claude-usage`) minus 5 hours, falling back to now minus 5 hours. It shows cold rebuilds (count, tokens, equivalents) and pings (count, equivalents). The ledger is read on the existing 5-second timer: today's folder and, when the window crosses midnight, yesterday's. A file is read again only when its size or mtime changed.
+2. `mods/my-pane`: a clone of the shipped `pane` (`herdr-app do mod.clone '{"name":"pane","as":"my-pane"}'`); `layouts/my-main.json` points the pane header at it. For a Claude agent it shows a small chip left of the split, zoom and close buttons: context size and a bar toward the compaction point (from `~/.cache/claude-context/<terminal>`); the clock or the triangle sits as a badge on the program icon. A done status with `lastTurnPing` shows as idle, unless real work finished before the ping and nobody has looked yet.
 3. `mods/my-toast` stays unchanged. Herdr's own sounds go off (`"sounds": { "enabled": false }` in `settings.json`), and `mods/my-spaces` plays `playSound("blocked")` when an agent turns `blocked` and `playSound("done")` when it turns `done`, except when its state file has `lastTurnPing`. cache-keeper sets `lastTurnPing` at the start of a ping turn, so the file says so before Herdr reports `done`. Herdr reports `done` only for an agent that finished while the user was not looking at it, so this keeps Herdr's rule. Agent toasts are not used: in a check none reached `my-toast` for a terminal in the shown tab or without a pane.
 4. `mods/my-spaces`: a Claude agent whose status is `done` and whose state file has `lastTurnPing` is drawn as idle (column fill), with the same exception as `my-pane`.
 5. `~/.config/herdr-app/AGENTS.local.md` (new) lists what was added: the cache-keeper files Herdr reads, `my-pane`, the sound change and why, and the changes to `claude-usage`, `my-toast` and `my-spaces`.

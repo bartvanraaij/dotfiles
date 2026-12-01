@@ -53,6 +53,10 @@ function sessionTitle(a) {
 const isClaude = (p) => p.app === "claude-code" || p.program?.key === "claude";
 // cache-keeper's state for a Herdr terminal; `lastTurnPing` marks a turn that was only a keep-alive ping.
 const CACHE_STATE = (address) => `${home()}/.cache/claude-cache/state/${address}.json`;
+const TTL_SEC = { "1h": 3600, "5m": 300 };
+const PING_AFTER = 55 * 60;
+// The cache marks' yellow in my-pane and claude-usage, for a Claude column whose cache goes cold within the hour.
+const SOON = "#e8a90e";
 
 // Claude orange, as the claude-usage mod draws the ✻ logo (a mod can't import from another mod's folder).
 const claudeOrange = () => (settings().dark ? "#d97757" : "#c15f3c");
@@ -85,6 +89,7 @@ export default class Spaces extends View {
     this.statuses = null; // agent address -> status at the last render, to notice changes
     this.pings = {}; // agent address -> its last turn was a keep-alive ping
     this.unseen = {}; // agent address -> real work finished that nobody has looked at (done.js)
+    this.soon = new Set(); // addresses of Claude agents whose prompt cache goes cold within the hour, with no ping left
     try {
       this.reconnecting = JSON.parse(localStorage.getItem("machines.reconnecting") ?? "{}");
       if (!this.reconnecting || typeof this.reconnecting !== "object" || Array.isArray(this.reconnecting)) this.reconnecting = {};
@@ -123,8 +128,11 @@ export default class Spaces extends View {
           const old = await readTextFile(LIVE()).catch(() => null);
           try { await writeTextFile(LIVE(), live, old); this.liveText = live; } catch {}
         }
+        const soon = await this.readSoon();
+        const soonChanged = [...soon].sort().join() !== [...this.soon].sort().join();
+        this.soon = soon;
         // A ping's done column redraws as idle at the next sync.
-        if (changed || this.pingsChanged) { this.pingsChanged = false; cx.notify(); }
+        if (changed || soonChanged || this.pingsChanged) { this.pingsChanged = false; cx.notify(); }
       } finally { this.syncing = false; }
     });
   }
@@ -392,6 +400,23 @@ export default class Spaces extends View {
     }
   }
 
+  // The Claude agents whose prompt cache is still warm but gets no more keep-alive pings, from cache-keeper's state:
+  // the rule of cacheMark's "soon" in my-pane/cache.js (a mod can't import from another mod's folder). Work in such
+  // a session within the hour keeps its cache; once cold, nothing is left to save, so it shows gray again.
+  async readSoon() {
+    const now = Date.now() / 1000, soon = new Set();
+    for (const a of agents().filter((a) => isClaude(a) && a.status !== "working")) {
+      const text = await readTextFile(CACHE_STATE(a.address)).catch(() => null);
+      let state = null;
+      try { state = text ? JSON.parse(text) : null; } catch {}
+      const ttl = TTL_SEC[state?.ttl];
+      if (!state || state.busy || !state.lastRequestAt || !ttl || now >= state.lastRequestAt + ttl) continue;
+      // cache-keeper pings 55 minutes after the last request, while that is before keepWarmUntil.
+      if (!state.keepWarmUntil || state.lastRequestAt + PING_AFTER >= state.keepWarmUntil) soon.add(a.address);
+    }
+    return soon;
+  }
+
   // Reads whether an agent's last turn was a ping; `play` runs when it wasn't.
   readPing(address, play) {
     readTextFile(CACHE_STATE(address))
@@ -466,7 +491,8 @@ export default class Spaces extends View {
   }
 
   // A box per tab, a column per terminal in it, up to about 22px wide; a Claude session's column
-  // is filled. In a full row (`full`), a waiting Claude's column is red, a done Claude's column is in t.done and
+  // is filled. In a full row (`full`), a waiting Claude's column is red, a done Claude's column is in t.done, a
+  // Claude whose prompt cache goes cold within the hour without another ping is yellow (after red and blue), and
   // a working Claude's column pulses between its grey and a faded Claude orange (a native loop, so it causes
   // no redraws); the box itself stays in
   // `color`, and clicking a column shows that terminal's session, tab and pane.
@@ -481,6 +507,7 @@ export default class Spaces extends View {
         const status = shownStatus(p.status, this.pings[p.terminal] ?? null, this.unseen[p.terminal] ?? false);
         const fill = full && status === "blocked" ? mix(t.blocked, t.chrome, 0.5)
           : full && status === "done" ? mix(t.done, t.chrome, 0.5)
+          : full && this.soon.has(p.terminal) ? mix(SOON, t.chrome, 0.5)
           : isClaude(p) ? mix(color, t.chrome, 0.5) : null;
         columns.push(div().id(`pane-${p.pane}`).when(i < n - 1, (el) => el.w(width).flex_none()).when(i === n - 1, (el) => el.flex_1()).h_full().when(Boolean(fill), (el) => el.bg(fill))
           .when(full && p.status === "working", (el) => el.relative().child(div().absolute().top(0).bottom(0).left(0).right(0)

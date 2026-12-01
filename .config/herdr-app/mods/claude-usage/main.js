@@ -1,11 +1,8 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { agents, panes, spaces, run, theme, settings, checking, props, layout, shared, setShared, home, readTextFile } from "herdr";
-import { LIMITS, CONTEXT, level, levelColor, readLimit, readContext, logoColor, untilText, resetText, tokensText } from "./usage.js";
-import { readCacheState, cacheLabel, readWindowTotals, CACHE_ICON, ICE } from "./cache.js";
-
-// A cache label's color: warm green, cooling (keep-alive ended) yellow, cold red, as the limit bars use them.
-const cacheColor = (lvl, t) => (lvl === "cold" ? ICE : t.dim);
+import { LIMITS, CONTEXT, level, levelColor, levelText, readLimit, readContext, logoColor, untilText, resetText, tokensText, contextPct, contextTip } from "./usage.js";
+import { readCacheState, cacheMark, cacheBadge, readWindowTotals, ICE } from "./cache.js";
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -124,11 +121,11 @@ export default class ClaudeUsage extends View {
 
   // Columns shared by the limit and context rows, so their percentages and times line up.
   // Context rows have no label: their folder is on the line above.
-  row(id, t, { label, pct, color, pace, right }) {
+  row(id, t, { label, pct, color, text, pace, right }) {
     return h_flex().id(id).h(28).gap(12).items_center().min_w(0)
       .when(label != null, (el) => el.child(div().w(64).flex_none().truncate().child(label)))
       .child(div().flex_1().min_w(0).child(this.bar(`${id}-bar`, pct ?? 0, color, t, pace)))
-      .child(div().w(40).flex_none().text_right().font_semibold().text_color(color).child(pct == null ? "–" : `${pct}%`))
+      .child(div().w(40).flex_none().text_right().font_semibold().text_color(text ?? color).child(pct == null ? "–" : `${pct}%`))
       .child(div().w(52).flex_none().text_right().text_size(11).text_color(t.muted).child(right ?? ""));
   }
 
@@ -145,7 +142,7 @@ export default class ClaudeUsage extends View {
     if (!data) return row.child(this.row(`limit-${name}-row`, t, { label: spec.title, color: t.dim }));
     const elapsed = 100 * (1 - (data.reset - Date.now() / 1000) / spec.seconds);
     return row.tooltip(`Resets ${resetText(data.reset)}`).child(div().flex_1().min_w(0).child(this.row(`limit-${name}-row`, t, {
-      label: spec.title, pct: data.pct, color: levelColor(level(data.pct, spec), t),
+      label: spec.title, pct: data.pct, color: levelColor(level(data.pct, spec), t), text: levelText(level(data.pct, spec), t, settings().dark),
       pace: Math.max(0, Math.min(100, elapsed)), right: untilText(data.reset),
     })));
   }
@@ -183,7 +180,7 @@ export default class ClaudeUsage extends View {
     const title = list[0].space_name;
     if (list.length === 1) return [this.contextRow(list[0], t, { title, spaced })];
     return [
-      h_flex().id(`work-${space}`).h(26).flex_none().pl(26).pr(8).items_center().when(spaced, (el) => el.mt(6))
+      h_flex().id(`work-${space}`).h(26).flex_none().pl(26).pr(8).items_center().when(spaced, (el) => el.mt(8))
         .child(div().min_w(0).truncate().child(title)),
       ...list.map((a) => this.contextRow(a, t, { title: claudeTitle(a), muted: true })),
     ];
@@ -192,15 +189,14 @@ export default class ClaudeUsage extends View {
   // A Claude session: `title · folder` above its context bar. The title is the work session's (foreground)
   // or the Claude session's own (muted); the folder stays whole and a long title truncates.
   contextRow(a, t, { title, muted = false, spaced = false }) {
-    const c = this.context[a.address], used = c?.used == null ? null : Math.round(c.used);
-    const label = cacheLabel(this.cache[a.address], a.status, Date.now() / 1000);
+    const c = this.context[a.address], used = contextPct(c);
+    const mark = cacheMark(this.cache[a.address], a.status, c?.tokens, Date.now() / 1000);
     const own = claudeTitle(a), folder = folderOf(a);
     // A work session nobody named carries its folder's name: the folder isn't repeated after it.
     if (title === folder) title = null;
-    const tip = [!muted && own && own !== title ? own : null, c?.tokens && c?.size ? `${tokensText(c.tokens)} / ${tokensText(c.size)} tokens` : null, c?.model]
-      .filter(Boolean).join(" · ");
-    return v_flex().id(`ctx-${a.address}`).flex_none().pl(26).pr(8).py(2).rounded(8).cursor_pointer()
-      .when(spaced, (el) => el.mt(6))
+    const tip = [!muted && own && own !== title ? own : null, contextTip(c)].filter(Boolean).join(" · ");
+    return v_flex().id(`ctx-${a.address}`).flex_none().pl(26).pr(8).py(6).rounded(8).cursor_pointer()
+      .when(spaced, (el) => el.mt(8))
       .when(a.focused, (el) => el.bg(t.selected)).hover((s) => s.bg(t.hover))
       .when(Boolean(tip), (el) => el.tooltip(tip))
       .on_click(() => run("pane.focus", { pane: a.pane }))
@@ -209,10 +205,11 @@ export default class ClaudeUsage extends View {
           .child(div().flex_shrink(1).min_w(0).truncate().text_color(muted ? t.muted : t.foreground).child(title))
           .child(div().flex_none().text_color(t.muted).child("·")))
         .child(div().flex_none().max_w(160).truncate().text_color(title || muted ? t.muted : t.foreground).child(folder))
-        .when(Boolean(label), (el) => el.child(div().flex_1().min_w(0)).child(div().id(`ctx-${a.address}-cache`).flex_none().tooltip(label.tip)
-          .child(svg(`mods/claude-usage/${CACHE_ICON[label.level]}.svg`).size(13).text_color(cacheColor(label.level, t))))))
+        .when(Boolean(mark), (el) => el.child(div().flex_1().min_w(0)).child(div().id(`ctx-${a.address}-cache`).flex_none().tooltip(mark.tip)
+          .child(cacheBadge("claude-usage", mark.kind, 15)))))
       .child(this.row(`ctx-${a.address}-row`, t, {
         pct: used, color: used == null ? t.dim : levelColor(level(used, CONTEXT), t),
+        text: used == null ? t.dim : levelText(level(used, CONTEXT), t, settings().dark),
         right: c?.tokens ? tokensText(c.tokens) : "",
       }));
   }

@@ -7,11 +7,28 @@ export const LIMITS = {
   five: { title: "5 hours", file: ".cache/claude-usage", seconds: 5 * 3600, warn: 70, crit: 90 },
   week: { title: "Week", file: ".cache/claude-usage-7d", seconds: 7 * 24 * 3600, warn: 70, crit: 90 },
 };
-// Claude Code compacts the context by itself near the end of the window.
+// Context fill is measured against the compaction point (`compactAt` from statusline.sh), where Claude Code
+// compacts by itself; caches written before that field fall back to the window size.
 export const CONTEXT = { warn: 50, crit: 75 };
+export const compactLimit = (c) => c?.compactAt ?? c?.size ?? null;
+export function contextPct(c) {
+  const limit = compactLimit(c);
+  return c?.tokens != null && limit ? Math.round((100 * c.tokens) / limit) : null;
+}
+// `222k of 400k until compaction (55%) · 1M window · Opus 5.5`, the hover text of a context bar.
+export function contextTip(c) {
+  const limit = compactLimit(c), pct = contextPct(c);
+  if (pct == null) return c?.model ?? "";
+  const window = c.size && c.size !== limit ? `${tokensText(c.size)} window` : null;
+  return [`${tokensText(c.tokens)} of ${tokensText(limit)} until compaction (${pct}%)`, window, c.model].filter(Boolean).join(" · ");
+}
 
 export const level = (pct, { warn, crit }) => (pct >= crit ? "crit" : pct >= warn ? "warn" : "good");
-export const levelColor = (lvl, t) => ({ good: t.ansi2, warn: t.ansi3, crit: t.ansi1 })[lvl];
+// Warn is the yellow of ⚠️ (the theme's ansi yellow draws brown in light mode). Text in that yellow is too light
+// to read on a light background, so warn text there is the foreground.
+const WARN = "#e8a90e";
+export const levelColor = (lvl, t) => ({ good: t.ansi2, warn: WARN, crit: t.ansi1 })[lvl];
+export const levelText = (lvl, t, dark) => (lvl === "warn" && !dark ? t.foreground : levelColor(lvl, t));
 
 // "<used_percentage> <resets_at>", or null when missing or when the window has reset since.
 export async function readLimit(name) {
@@ -21,7 +38,7 @@ export async function readLimit(name) {
   return { pct: Math.round(pct), reset };
 }
 
-// {used, tokens, size, model} for a Herdr terminal address, or null.
+// {used, tokens, size, compactAt, model} for a Herdr terminal address, or null.
 export async function readContext(address) {
   const text = await readTextFile(`${home()}/.cache/claude-context/${address}`).catch(() => null);
   try { return text ? JSON.parse(text) : null; } catch { return null; }

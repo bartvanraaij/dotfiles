@@ -3,17 +3,18 @@
 // Shows the program's icon (the app's program table), the agent's name or
 // the terminal's title, the folder, and the agent's status; buttons split, zoom and close
 // this pane. Props from the app: { pane, terminal }. Click: focus the pane.
-// A Claude session also gets a chip with its context size and fill and its prompt cache state, from
-// ~/.claude/statusline.sh (context) and cache-keeper (cache); a keep-alive ping's done shows as idle (done.js).
+// A Claude session also gets a chip with its context size and a bar toward compaction (~/.claude/statusline.sh),
+// and a badge on its icon once keep-alive pings stop (clock) and once its prompt cache is cold (triangle), from cache-keeper; a keep-alive ping's done shows
+// as idle (done.js).
 
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { panes, props, run, theme, home, layout, checking, readTextFile } from "herdr";
-import { readCacheState, cacheLabel, CACHE_ICON, ICE } from "./cache.js";
+import { panes, props, run, theme, home, layout, checking } from "herdr";
+import { readCacheState, cacheMark, cacheBadge, tokensText } from "./cache.js";
+import { readContext, contextPct, contextTip, level, levelColor, CONTEXT } from "./context.js";
 import { nextUnseen, shownStatus } from "./done.js";
 
 const isClaude = (p) => p.app === "claude-code" || p.program?.key === "claude";
-const tokensText = (n) => (n >= 1e6 ? `${+(n / 1e6).toFixed(1)}M` : n >= 1000 ? `${Math.round(n / 1000)}k` : String(n));
 
 // Match the first visible tab frame, including the active child of a stack.
 function paneFrame(node) {
@@ -55,9 +56,7 @@ export default class Pane extends View {
     const p = this.me();
     if (!p?.terminal || !isClaude(p)) return;
     cx.spawn(async (cx) => {
-      const text = await readTextFile(`${home()}/.cache/claude-context/${p.terminal}`).catch(() => null);
-      let context = null;
-      try { context = text ? JSON.parse(text) : null; } catch {}
+      const context = await readContext(p.terminal);
       const cache = await readCacheState(p.terminal);
       // The status after the read: cache-keeper marks a ping at its start, so a done seen now has the right mark.
       this.unseen = nextUnseen(this.unseen, this.me()?.status, cache ? cache.lastTurnPing === true : null);
@@ -68,16 +67,26 @@ export default class Pane extends View {
     });
   }
 
-  // `452k · 45%` and the cache glyph (crossed flame, snowflake), its details on hover; none while it works or is kept warm.
+  // `222k` and a bar that is full at compaction, in the limit colors; the numbers on hover.
   chip(p, t) {
-    const c = this.context, label = cacheLabel(this.cache, p.status, Date.now() / 1000);
-    const parts = [c?.tokens ? tokensText(c.tokens) : null, c?.used != null ? `${Math.round(c.used)}%` : null].filter(Boolean);
-    if (!parts.length && !label) return null;
-    const color = label?.level === "cold" ? ICE : t.dim;
-    return h_flex().flex_none().gap(6).items_center().text_size(11).text_color(t.muted)
-      .when(parts.length > 0, (el) => el.child(parts.join(" · ")))
-      .when(Boolean(label), (el) => el.child(div().id(`cache-${p.pane}`).flex_none().tooltip(label.tip)
-        .child(svg(`mods/my-pane/${CACHE_ICON[label.level]}.svg`).size(13).text_color(color))));
+    const c = this.context, pct = contextPct(c);
+    if (!c?.tokens) return null;
+    const color = pct == null ? t.dim : levelColor(level(pct, CONTEXT), t);
+    return h_flex().id(`ctx-${p.pane}`).flex_none().gap(6).items_center().text_size(11).text_color(t.muted)
+      .tooltip(contextTip(c))
+      .child(tokensText(c.tokens))
+      .child(div().relative().w(36).h(5).rounded(3).overflow_hidden().bg(t.raised)
+        .child(div().absolute().top(0).left(0).h_full().rounded(3).bg(color).w(`${Math.min(100, Math.max(0, pct ?? 0))}%`)));
+  }
+
+  // The program icon, with the cache badge on its corner once pings stop or the cache is cold.
+  programIcon(p, t) {
+    const pic = icon(p.program, 14, t.dim);
+    const mark = isClaude(p) ? cacheMark(this.cache, p.status, this.context?.tokens, Date.now() / 1000) : null;
+    if (!mark) return pic;
+    return div().relative().size(14).flex_none()
+      .when(Boolean(pic), (el) => el.child(pic))
+      .child(div().id(`cache-${p.pane}`).absolute().right(-7).bottom(-6).tooltip(mark.tip).child(cacheBadge("my-pane", mark.kind, 15, t.background)));
   }
 
   me() {
@@ -103,7 +112,7 @@ export default class Pane extends View {
     const p = this.me();
     if (!p) return div();
     const name = p.name || ((p.program?.agent || p.program?.shell) && p.program.name) || p.title || p.program?.name || "shell";
-    const pic = icon(p.program, 14, t.dim);
+    const pic = this.programIcon(p, t);
     this.unseen = nextUnseen(this.unseen, p.status, null);
     const st = shownStatus(p.status, this.cache ? this.cache.lastTurnPing === true : null, this.unseen);
     const chip = isClaude(p) ? this.chip(p, t) : null;

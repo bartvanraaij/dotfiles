@@ -23,7 +23,7 @@ test('pings 55 minutes after the last request', async ($, on) => {
   expect(pings(w).length).toBe(0)
   await w.clock.advance(1 * MIN)
   expect(pings(w).length).toBe(1)
-  expect(pings(w)[0].text).toBe(PING_TEXT)
+  expect(pings(w)[0]?.text).toBe(PING_TEXT)
 })
 
 test('pings again after a ping turn and stops 3 hours after the last real work', async ($, on) => {

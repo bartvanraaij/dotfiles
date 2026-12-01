@@ -80,7 +80,7 @@ export function warningQuestion(s: SessionState, now: number): string {
 export function lastMainRequest(chunk: string): { at: number; ttl: Ttl; context: number } | null {
   const lines = chunk.split('\n')
   for (let i = lines.length - 1; i >= 0; i--) {
-    const line = lines[i]
+    const line = lines[i] ?? ''
     if (!line.includes('"assistant"') || !line.includes('"usage"')) continue
     let row: any
     try {

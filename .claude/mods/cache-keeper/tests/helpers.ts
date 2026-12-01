@@ -44,7 +44,7 @@ export function world(on: any, opts: { now: number; transcript: string; env?: Re
   on('fs.list', ($: any, e: any) => {
     const prefix = e.path.endsWith('/') ? e.path : e.path + '/'
     const names = new Set<string>()
-    for (const p of files.keys()) if (p.startsWith(prefix)) names.add(p.slice(prefix.length).split('/')[0])
+    for (const p of files.keys()) if (p.startsWith(prefix)) names.add(p.slice(prefix.length).split('/')[0] ?? '')
     return { value: [...names].map((name) => ({ name, kind: files.has(prefix + name) ? 'file' : 'dir', size: 0, mtimeMs: 0, isLink: false })) }
   })
   on('process.run', ($: any, e: any) => {

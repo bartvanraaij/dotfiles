@@ -1,0 +1,13 @@
+{
+  "name": "cache-keeper",
+  "owner": {
+    "name": "Bart van Raaij"
+  },
+  "plugins": [
+    {
+      "name": "cache-keeper",
+      "source": "./"
+    }
+  ],
+  "description": "cache-keeper: keeps prompt caches warm and warns before a cold prompt"
+}

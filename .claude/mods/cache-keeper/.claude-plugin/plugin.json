@@ -1,0 +1,7 @@
+{
+  "name": "cache-keeper",
+  "version": "0.1.0",
+  "description": "Keeps prompt caches of recently used sessions warm, asks before a prompt wakes a cold session, and records cache usage for Herdr",
+  "author": { "name": "Bart van Raaij" },
+  "license": "MIT"
+}

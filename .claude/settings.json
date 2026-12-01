@@ -116,7 +116,8 @@
     "csharp-lsp@claude-plugins-official": false,
     "microsoft-docs@claude-plugins-official": false,
     "diffpane@diffpane": true,
-    "chrome-devtools-mcp@claude-plugins-official": true
+    "chrome-devtools-mcp@claude-plugins-official": true,
+    "cache-keeper@cache-keeper": true
   },
   "extraKnownMarketplaces": {
     "dotnet-agent-skills": {
@@ -147,6 +148,12 @@
       "source": {
         "source": "github",
         "repo": "ChromeDevTools/chrome-devtools-mcp"
+      }
+    },
+    "cache-keeper": {
+      "source": {
+        "source": "directory",
+        "path": "/Users/bartvanraaij/.claude/mods/cache-keeper"
       }
     }
   },

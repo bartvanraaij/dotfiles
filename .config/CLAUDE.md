@@ -25,15 +25,16 @@ dot status --short -- ~/.config/nvim   # alias: git --git-dir=$HOME/.dot/ --work
 
 ### When to commit
 
-In this repo Claude commits without being asked (this replaces "only commit when I ask" from the global git rule), one commit per finished piece of work:
+In this repo Claude commits and pushes without being asked (this replaces "only commit or push when I ask" from the global git rule), one commit per finished piece of work:
 - A piece of work is finished when the user accepts it ("looks great", "nice") or moves on to something else. Commit then, not after each edit.
 - Tweaks made while iterating on it (a color, a size, a bug in what was just built) go into that same commit. Nothing is committed while the user is still trying it out.
-- A later change to what the last commit holds goes into that commit with `dot commit --amend`, as long as it isn't pushed (the user pushes by hand). Check first: `dot fetch -q && dot branch -r --contains HEAD` prints nothing for an unpushed commit. Any other change to something already committed is a new commit, named after what it changes.
+- Run `dot push` right after every `dot commit`.
+- A change to something already committed is a new commit, named after what it changes. Never amend a pushed commit or force-push.
 - Separate pieces of work get separate commits, and the one-app-per-commit rule below still holds.
 - Changes Claude didn't make stay out of the commit; mention them once.
 - After committing, name the commit in one line. Don't ask "commit?".
 
-**Why:** unprompted, a model commits every small edit and the history gets huge; asking for every commit got tedious (2026-11-20).
+**Why:** unprompted, a model commits every small edit and the history gets huge; asking for every commit got tedious (2026-11-20). Commits left for the user to push piled up (11 on 2026-12-02); the user wants each one on GitHub right away.
 
 ### Commit messages
 

@@ -35,6 +35,8 @@ Names and projects of work sessions go through `~/.claude/herdr-session.sh` (see
 
 Other commands, args with `?` optional: `space.close ?id`, `space.rename ?id ?name`, `space.move id index`, `tab.close ?id`, `tab.rename ?id ?name`, `tab.move ?id ?index ?by`, `tab.settle ?id`, `pane.swap ?direction ?pane ?target`, `pane.go direction`, `terminal.open ?argv ?folder ?place ?name` (splits next to the focused pane), `terminal.kill terminal`, `terminal.peek terminal`, `agent.focus terminal`, `layout.switch ?name`, `mod.open name`, `app.settings ?section`.
 
+Typing into another terminal is herdr-core's `hc send <t> "<text>"` (paste plus Enter; it waits while someone has unfinished text typed there). Run from inside a Herdr terminal, where `HC_TERMINAL_ID` is set, it wraps the text in `<hc from="t2s">…</hc>`: Claude reads that as a message from another session, and a shell fails on it with `parse error`. To type a plain command into a shell, run `env -u HC_TERMINAL_ID hc send <t> "<command>"`. The Herdr app's own `hc()` from a mod has no `HC_TERMINAL_ID` and types plain text (checked 2026-12-02).
+
 There is no markdown viewer mod; Herdr ships none (`mods/` has files, changes, agents, ...).
 
 **Why:** a session once said "not running inside Herdr" and refused to split, because it checked the `herdr` CLI and environment variables instead of the app (2026-11-17). Looking up `herdr-app commands` and AGENTS.md before every pane or session request made simple asks slow (2026-11-19).

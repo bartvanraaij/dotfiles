@@ -68,7 +68,8 @@ export default class Pane extends View {
     const p = this.me();
     if (p?.terminal && p.program?.shell) return this.refreshResume(p, cx);
     if (!p?.terminal || !isClaude(p)) return;
-    this.sentFor = null;
+    // A Claude run in this pane makes the last record stale; the shell after it reads a fresh one.
+    this.sentFor = null; this.resume = null; this.transcriptOk = false; this.checkedTranscript = null;
     cx.spawn(async (cx) => {
       const context = await readContext(p.terminal);
       const cache = await readCacheState(p.terminal);

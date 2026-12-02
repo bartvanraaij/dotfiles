@@ -34,19 +34,29 @@ record_usage "$HOME/.cache/claude-usage" "$five_pct" "$five_reset"
 record_usage "$HOME/.cache/claude-usage-7d" "$week_pct" "$week_reset"
 
 # Context fill per Herdr terminal (HC_TERMINAL_ID, e.g. t3), so the Herdr panel can match it to its agent.
-# compactAt: where Claude Code compacts, the smaller of settings.json's autoCompactWindow and the window.
+# compactAt: the token count where Claude Code compacts. Its auto-compact window is the model's own
+# autoCompactWindow in settings.json (modelSettings), else the top-level one, else "auto": 400K on a 1M window
+# (Claude Code's tuning for current 1M models, docs "Default auto-compact thresholds"), else the full window.
+# Compaction runs about 33K before the end of that window, which stays free for the summary.
+# The status line input doesn't report the window, so a raised one (a resumed session past 400K, a huge system
+# prompt) isn't seen here.
 if [ -n "$HC_TERMINAL_ID" ]; then
   dir="$HOME/.cache/claude-context"
   mkdir -p "$dir"
-  compact_window=$(jq -r '.autoCompactWindow // empty' "$HOME/.claude/settings.json" 2>/dev/null)
+  settings=$(jq -c . "$HOME/.claude/settings.json" 2>/dev/null) || settings='{}'
   tmp=$(mktemp "$dir/.$HC_TERMINAL_ID.XXXXXX") &&
-    jq -c --argjson cw "${compact_window:-null}" '.context_window.context_window_size as $size | {
-      used: .context_window.used_percentage,
-      tokens: .context_window.total_input_tokens,
-      size: $size,
-      compactAt: (if $cw != null and $size != null then ([$cw, $size] | min) else $size end),
-      model: .model.display_name
-    }' <<<"$input" >"$tmp" && mv "$tmp" "$dir/$HC_TERMINAL_ID"
+    jq -c --argjson cfg "${settings:-\{\}}" '
+      .context_window.context_window_size as $size |
+      ((.model.id // "") | sub("\\[[^]]*\\]$"; "") | sub("-[0-9]{8}$"; "")) as $id |
+      ($cfg.modelSettings[$id].autoCompactWindow // $cfg.autoCompactWindow // "auto") as $setting |
+      (if ($setting | type) == "number" then $setting elif ($size // 0) >= 1000000 then 400000 else $size end) as $window |
+      {
+        used: .context_window.used_percentage,
+        tokens: .context_window.total_input_tokens,
+        size: $size,
+        compactAt: (if $size then ([$window, $size] | min) - 33000 else null end),
+        model: .model.display_name
+      }' <<<"$input" >"$tmp" && mv "$tmp" "$dir/$HC_TERMINAL_ID"
 fi
 
 ctx_part=""

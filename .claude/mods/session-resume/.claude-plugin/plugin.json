@@ -1,0 +1,7 @@
+{
+  "name": "session-resume",
+  "version": "0.1.0",
+  "description": "Records which Claude session runs in each Herdr terminal, so a pane can resume it after a reboot",
+  "author": { "name": "Bart van Raaij" },
+  "license": "MIT"
+}

@@ -1,0 +1,13 @@
+{
+  "name": "session-resume",
+  "owner": {
+    "name": "Bart van Raaij"
+  },
+  "plugins": [
+    {
+      "name": "session-resume",
+      "source": "./"
+    }
+  ],
+  "description": "session-resume: records Claude sessions per Herdr terminal for the resume button"
+}

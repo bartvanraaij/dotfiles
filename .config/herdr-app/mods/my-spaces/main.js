@@ -3,7 +3,7 @@
 // state. A session nobody named takes the title of the first Claude session in it; Claude renames it
 // on request. A session's project comes from the folders open in it (projects.json), or is set for
 // that session (sessions.json); a header with a dot in the project's color heads each project.
-// Rule: ~/.claude/rules/herdr-sessions.md. A session shows its terminals as a box per tab, a column per
+// Rule: ~/.claude/rules/herdr-app.md ("Session title and project"). A session shows its terminals as a box per tab, a column per
 // terminal, and in that box whether it needs you. Click to switch, right-click for its menu, drag to reorder.
 // Herdr's own session order and agent order follow this list, so the keys that switch sessions or agents
 // go top to bottom here; the Dock icon counts the agents waiting for you.

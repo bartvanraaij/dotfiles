@@ -1,7 +1,7 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { agents, panes, spaces, run, theme, settings, checking, props, layout, shared, setShared, home, readTextFile } from "herdr";
-import { LIMITS, CONTEXT, level, levelColor, levelText, readLimit, readContext, logoColor, untilText, resetText, tokensText, contextPct, contextTip } from "./usage.js";
+import { LIMITS, level, levelColor, levelText, contextColor, contextText, readLimit, readContext, logoColor, untilText, resetText, tokensText, contextPct, contextTip } from "./usage.js";
 import { readCacheState, cacheMark, cacheBadge, readWindowTotals, ICE } from "./cache.js";
 
 function find(node, id) {
@@ -140,10 +140,10 @@ export default class ClaudeUsage extends View {
     const spec = LIMITS[name], data = this.limits[name];
     const row = h_flex().id(`limit-${name}`).px(10).rounded(6);
     if (!data) return row.child(this.row(`limit-${name}-row`, t, { label: spec.title, color: t.dim }));
-    const elapsed = 100 * (1 - (data.reset - Date.now() / 1000) / spec.seconds);
-    return row.tooltip(`Resets ${resetText(data.reset)}`).child(div().flex_1().min_w(0).child(this.row(`limit-${name}-row`, t, {
+    const elapsed = Math.max(0, Math.min(100, 100 * (1 - (data.reset - Date.now() / 1000) / spec.seconds)));
+    return row.tooltip(`${Math.round(elapsed)}% · Resets ${resetText(data.reset)}`).child(div().flex_1().min_w(0).child(this.row(`limit-${name}-row`, t, {
       label: spec.title, pct: data.pct, color: levelColor(level(data.pct, spec), t), text: levelText(level(data.pct, spec), t, settings().dark),
-      pace: Math.max(0, Math.min(100, elapsed)), right: untilText(data.reset),
+      pace: elapsed, right: untilText(data.reset),
     })));
   }
 
@@ -208,8 +208,7 @@ export default class ClaudeUsage extends View {
         .when(Boolean(mark), (el) => el.child(div().flex_1().min_w(0)).child(div().id(`ctx-${a.address}-cache`).flex_none().tooltip(mark.tip)
           .child(cacheBadge("claude-usage", mark.kind, 15)))))
       .child(this.row(`ctx-${a.address}-row`, t, {
-        pct: used, color: used == null ? t.dim : levelColor(level(used, CONTEXT), t),
-        text: used == null ? t.dim : levelText(level(used, CONTEXT), t, settings().dark),
+        pct: used, color: contextColor(used, t), text: contextText(used, t, settings().dark),
         right: c?.tokens ? tokensText(c.tokens) : "",
       }));
   }

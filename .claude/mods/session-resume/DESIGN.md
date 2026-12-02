@@ -78,5 +78,5 @@ Look, chosen with the user in Herdr: a pill in Claude orange (`#d97757` dark, `#
 ## Left to the builder
 
 - Whether the mod uses the `register.ts` mod API (like cache-keeper) or plain shell hooks; whichever is simplest for three hooks.
-- Checked 2026-12-03 (Claude Code 2.1.334): SIGHUP and SIGTERM leave the record open; Ctrl+C twice at the prompt marks it `"quit"`.
+- Checked 2026-12-02 (Claude Code 2.1.334): SIGHUP and SIGTERM leave the record open; Ctrl+C twice at the prompt marks it `"quit"`.
 - After the next real reboot: check that terminals keep their address and that the button shows. A terminal address that Herdr reuses for a new terminal could show a stale button; if that happens, also record the terminal's `created_ms` from `hc get` and compare it.

@@ -15,7 +15,6 @@
 
 ## PR descriptions
 - The format comes from the repo's AGENTS.md (in agx_core: §11, with a Changes and a Decisions format; ask which one before writing). A repo without one: title in the commit subject format, one or two opening sentences, then short bold-labelled parts only when there is something to say.
-- The `_Co-Authored by ..._` line (see "Posting as me") ends the description.
 
 ## Writing voice (PRs, comments, write-ups)
 - No "christmas tree". Use formatting only when it helps the reader: a bold short section header, a table when people compare or scan rows, a list for separate items. No decorative italics, checkboxes, blockquotes or emoji sprinkles (a single emoji for tone is fine).
@@ -29,8 +28,7 @@
 - The post shows under my name, so end every post with exactly `_Co-Authored by Claude <model> (Claude Code)_`, e.g. `_Co-Authored by Claude Opus 5.5 (Claude Code)_`. Always "Co-Authored", never "Generated with" or "Written by", because I may edit the text afterwards.
 - Never use first person ("I", "my", "we") for work only the agent did; it reads as me. Write impersonally ("Keeping this as is, because...") or refer to Claude in third person.
 - Confirm with me before posting anything I didn't explicitly ask for.
-- Bitbucket (PRs, comments, tasks): use the Atlassian MCP; operation names and inputs are in `mcp-operations.md`. There's no Bitbucket CLI.
-- Bitbucket markdown: put a blank line before every list, and indent nested bullets by 4 spaces (2 renders flat). After writing a description, check the rendered `summary.html`.
+- Bitbucket (PRs, comments, tasks) goes through the Atlassian MCP (see `mcp-operations.md`); there is no Bitbucket CLI.
 - In review comments, tables are welcome when they help scanning (finding / where / fix).
 
 ## Handling review feedback
@@ -38,9 +36,7 @@
 - Push back with reasons when a suggestion is wrong for this codebase, unused (YAGNI), or conflicts with an earlier decision.
 - No performative agreement ("Great point!", "You're absolutely right").
 - Bot review comments (Copilot, CodeRabbit) get a short text reply too, not only a code change that marks them outdated: "Good suggestion, applied in <commit>." or a one-line reason when keeping things as they are.
-- When asking me questions, follow `numbered-questions.md`.
 
 ## Design docs
-Code comments: see `code-comments.md`.
 - Design docs/ADRs: plain declaratives. State facts and don't narrate the document. Write what we DO, not what we don't. Concrete definitions you can check against a real file. No dashes as punctuation, no bold for emphasis, no rhetorical flourishes.
 - Leave open questions in design docs open, even when the answer is known; they're there so colleagues think them through. Flag it once at most.

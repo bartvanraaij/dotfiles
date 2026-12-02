@@ -6,7 +6,7 @@
 #   herdr-session.sh add-folder "<project>" <dir>   add a folder to a project (a new project is created)
 # Projects by folder: ~/.config/herdr-app/projects.json (a trailing * matches any suffix).
 # Projects set per session: ~/.config/herdr-app/sessions.json. What the sidebar shows, written by its
-# my-spaces mod: ~/.config/herdr-app/sessions-live.json. Rule: ~/.claude/rules/herdr-sessions.md
+# my-spaces mod: ~/.config/herdr-app/sessions-live.json. Rule: ~/.claude/rules/herdr-app.md
 set -euo pipefail
 dir=$HOME/.config/herdr-app
 term=${HC_TERMINAL_ID:?not running inside Herdr}

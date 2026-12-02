@@ -35,8 +35,15 @@ Verified 2026-11-20 (executeRead):
 - `getBitbucketRepoPullRequest`: `prId`. Fields: `reviewers`, `participants.user.uuid`.
 - `listBitbucketRepoPullRequests`: `state` ("OPEN" | "MERGED" | "DECLINED"), `pagelen`.
 - `listBitbucketWorkspacePullRequests`: `workspaceId` only, plus optional `state`, `authorUuid`, `reviewerUuid`, `pagelen` (max 100). Fields `values.reviewers.display_name`, `values.reviewers.uuid` find a colleague's uuid for `reviewers`.
-- Known uuids: Bart Kockx `{a954088c-3d0b-4625-8ca4-ea9340dce583}`, Florian Giller `{03838f5e-941d-4178-b626-7632092c5e3a}`.
+- Known uuids: Bart Kockx `{a954088c-3d0b-4625-8ca4-ea9340dce583}`, Florian Giller `{03838f5e-941d-4178-b626-7632092c5e3a}`, Joost Visser `{b9b94278-de20-4a42-8970-183248748679}` (2026-11-26).
 
 Names seen, inputs not verified yet (executeRead): `getBitbucketRepoPullRequestDiff`, `listBitbucketRepoPullRequestTasks`, `getBitbucketRepoDefaultReviewers`.
 
 Useful `responseFields`: `["id", "draft", "links.html.href", "summary.html"]`. `summary.html` shows how a description renders.
+
+## Atlassian MCP: Jira sprints
+
+cloudId `agxeed.atlassian.net`. Board "Project Merlin" (scrum) is id `411` (verified 2026-12-01).
+- `listJiraBoardSprints` (executeRead): `boardId`, `state` ("active" | "future" | "closed" | "all"). Fields: `values.id`, `values.name`, `values.state`.
+- Move an issue to a sprint: primary tool `transitionJiraIssue` with `issueIdOrKey` and `sprintId` (number), no transition needed.
+- `createJiraIssue` (primary tool) takes `assignToSprint` ("active", a sprint name or id) to place a new issue directly.

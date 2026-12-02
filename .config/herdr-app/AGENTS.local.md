@@ -12,7 +12,7 @@ Read with AGENTS.md. The full setup is described in `~/.config/CLAUDE.md` (secti
 Readers:
 
 - `mods/claude-usage`: `cache.js` reads both. A Context row shows a yellow clock at the right of its title once keep-alive pings have stopped (time left on hover) and a yellow warning triangle (⚠️ style) once the cache is cold (how long, and the cost of the next prompt, on hover); while pings keep it warm it shows nothing. The "Cache, last 5 hours" section counts cold rebuilds and pings since the 5-hour window started.
-- `mods/my-pane`: clone of `pane`, the pane header in `layouts/my-main.json`. A Claude pane gets a chip with its context size and a bar toward compaction, and the same clock or triangle as a badge on its icon. `cache.js` and `context.js` there are copies of the reading parts of claude-usage's `cache.js` and `usage.js` (a mod can't import from another mod's folder).
+- `mods/my-pane`: clone of `pane`, the pane header in `layouts/my-main.json`. A Claude pane gets a chip with its context size and a bar toward compaction, and the same clock or triangle as a badge on its icon. `cache.js` and `context.js` there are copies of the reading parts of claude-usage's `cache.js` and `usage.js` (a mod can't import from another mod's folder). `resume.js` there draws the "Resume Claude session" button on a bare shell from `~/.cache/claude-resume/<terminal>.json`, written by `~/.claude/mods/session-resume` (its `DESIGN.md`); tests: `node --test mods/my-pane/resume.test.mjs`.
 - `mods/my-spaces`: plays the done and blocked sounds itself, and fills a Claude column in the tab box yellow in the last hour before its cache goes cold, once no keep-alive ping is left (red and blue go first); a cold one is gray again.
 
 ## Sounds

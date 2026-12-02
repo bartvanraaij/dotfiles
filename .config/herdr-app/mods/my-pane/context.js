@@ -4,13 +4,12 @@
 import { home, readTextFile } from "herdr";
 import { tokensText } from "./cache.js";
 
-export const CONTEXT = { warn: 50, crit: 75 };
-export const level = (pct, { warn, crit }) => (pct >= crit ? "crit" : pct >= warn ? "warn" : "good");
-// Warn is the yellow of ⚠️ (the theme's ansi yellow draws brown in light mode). Text in that yellow is too light
-// to read on a light background, so warn text there is the foreground.
+// The yellow of ⚠️, as the limit bars use it in claude-usage (the theme's ansi yellow draws brown in light mode).
 const WARN = "#e8a90e";
-export const levelColor = (lvl, t) => ({ good: t.ansi2, warn: WARN, crit: t.ansi1 })[lvl];
-export const levelText = (lvl, t, dark) => (lvl === "warn" && !dark ? t.foreground : levelColor(lvl, t));
+// Context bars stay gray until the last stretch before compaction, then turn yellow: time to finish up or hand off.
+// Nothing breaks at compaction, so context has no red.
+const CONTEXT_WARN = 90;
+export const contextColor = (pct, t) => (pct != null && pct >= CONTEXT_WARN ? WARN : t.dim);
 
 // {used, tokens, size, compactAt, model} for a Herdr terminal address, or null.
 export async function readContext(address) {

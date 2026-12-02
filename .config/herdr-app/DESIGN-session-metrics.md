@@ -44,17 +44,17 @@ Where the mods learn the compaction point:
 
 ### Compaction point (`~/.claude/statusline.sh`)
 
-The context cache `~/.cache/claude-context/<terminal>` gets a field `compactAt`: the smaller of `autoCompactWindow` from `~/.claude/settings.json` and `context_window_size`. Without the setting it is the window size. JSON becomes `{used, tokens, size, compactAt, model}`.
+The context cache `~/.cache/claude-context/<terminal>` gets a field `compactAt`, the token count where Claude Code compacts. The auto-compact window is the model's `autoCompactWindow` under `modelSettings` in `~/.claude/settings.json`, else the top-level `autoCompactWindow`, else `auto`: 400K on a 1M window (Claude Code's tuning for current 1M models), else the full window; capped at the window. Compaction runs 33K before the end of that window, so `compactAt` is the window minus 33K (367K for Opus 5.5 on auto). The status line input doesn't report the window, so a raised `auto` window (a resumed session already past 400K, a very large system prompt) isn't seen. JSON becomes `{used, tokens, size, compactAt, model}`.
 
 Mods use `size` when `compactAt` is missing (a cache written before this change).
 
 ### Context levels
 
-Fill is `tokens / compactAt`. Levels: green below 50%, yellow from 50%, red from 75% (`CONTEXT` in `claude-usage/usage.js`), drawn with the theme's `ansi2`, `ansi3`, `ansi1` as the limit bars are.
+Fill is `tokens / compactAt`. Bars are gray, and yellow from 90%: the last stretch, time to finish up or hand off before compaction drops detail. No green and no red: nothing breaks at compaction (the user's call after the first build). In the panel the percentage is in the foreground color, and yellow from 90% in dark mode.
 
 ### Pane header (`mods/my-pane`)
 
-- Chip at the right: tokens ("222k") and a 36px bar, full at `compactAt`, in the level color. No percentage.
+- Chip at the right: tokens ("222k") and a 36px bar, full at `compactAt`, gray, yellow from 90%. No percentage.
 - Chip tooltip: `222k of 400k until compaction (55%) · 1M window · Opus 5.5`.
 - Cold: a filled triangle in the theme's yellow (`ansi3`) with a dark "!", like ⚠️, about 11px, on the bottom-right corner of the program icon, ringed in the header background so it stands free of the orange icon. Only when the cache is cold.
 - Triangle tooltip: `Cache cold for 1h10m · the next prompt writes 222k again (≈ 444k)`. The cost is the context tokens × 2 for a 1-hour cache, × 1.25 for a 5-minute cache.
@@ -62,7 +62,7 @@ Fill is `tokens / compactAt`. Levels: green below 50%, yellow from 50%, red from
 
 ### Usage panel (`mods/claude-usage`)
 
-- Context rows: the bar full at `compactAt`, the percentage of `compactAt`, tokens at the right, in the level colors.
+- Context rows: the bar full at `compactAt`, the percentage of `compactAt`, tokens at the right, gray, yellow from 90%.
 - Row tooltip: as the chip's.
 - Cold: the triangle at the right end of the title line, where the snowflake is now, with the same tooltip as in the header. Nothing while warm.
 - More white space between Claude session rows than now.

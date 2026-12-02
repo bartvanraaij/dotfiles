@@ -9,7 +9,11 @@ export const LIMITS = {
 };
 // Context fill is measured against the compaction point (`compactAt` from statusline.sh), where Claude Code
 // compacts by itself; caches written before that field fall back to the window size.
-export const CONTEXT = { warn: 50, crit: 75 };
+// Context bars stay gray until the last stretch before compaction, then turn yellow: time to finish up or hand off.
+// Nothing breaks at compaction, so context has no red.
+const CONTEXT_WARN = 90;
+export const contextColor = (pct, t) => (pct != null && pct >= CONTEXT_WARN ? WARN : t.dim);
+export const contextText = (pct, t, dark) => (pct == null ? t.dim : pct >= CONTEXT_WARN && dark ? WARN : t.foreground);
 export const compactLimit = (c) => c?.compactAt ?? c?.size ?? null;
 export function contextPct(c) {
   const limit = compactLimit(c);

@@ -11,7 +11,7 @@ import { View, div, svg, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { panes, props, run, theme, home, layout, checking } from "herdr";
 import { readCacheState, cacheMark, cacheBadge, tokensText } from "./cache.js";
-import { readContext, contextPct, contextTip, level, levelColor, CONTEXT } from "./context.js";
+import { readContext, contextPct, contextTip, contextColor } from "./context.js";
 import { nextUnseen, shownStatus } from "./done.js";
 
 const isClaude = (p) => p.app === "claude-code" || p.program?.key === "claude";
@@ -67,16 +67,15 @@ export default class Pane extends View {
     });
   }
 
-  // `222k` and a bar that is full at compaction, in the limit colors; the numbers on hover.
+  // `222k` and a bar that is full at compaction, gray until its last stretch (contextColor); the numbers on hover.
   chip(p, t) {
     const c = this.context, pct = contextPct(c);
     if (!c?.tokens) return null;
-    const color = pct == null ? t.dim : levelColor(level(pct, CONTEXT), t);
     return h_flex().id(`ctx-${p.pane}`).flex_none().gap(6).items_center().text_size(11).text_color(t.muted)
       .tooltip(contextTip(c))
       .child(tokensText(c.tokens))
       .child(div().relative().w(36).h(5).rounded(3).overflow_hidden().bg(t.raised)
-        .child(div().absolute().top(0).left(0).h_full().rounded(3).bg(color).w(`${Math.min(100, Math.max(0, pct ?? 0))}%`)));
+        .child(div().absolute().top(0).left(0).h_full().rounded(3).bg(contextColor(pct, t)).w(`${Math.min(100, Math.max(0, pct ?? 0))}%`)));
   }
 
   // The program icon, with the cache badge on its corner once pings stop or the cache is cold.

@@ -54,7 +54,9 @@ One file per terminal: `~/.cache/claude-resume/<HC_TERMINAL_ID>.json`, written b
 - `Stop` (end of each turn): writes `lastActiveAt` and `title`. The title is the terminal title Claude Code sets, read with `hc get $HC_TERMINAL_ID`; `session_title` from the hook input wins when present.
 - `SessionEnd`: reason `prompt_input_exit` or `logout` sets `ended` to `"quit"`. `clear` and `resume` change nothing (a `SessionStart` follows). `other` (shutdown, signal, crash) changes nothing, so the button shows.
 
-`cwd` is Claude's own folder, not the terminal's start folder: `hc get` reports the start folder as `cwd` (in `t2`: `homeops` while Claude runs in `agx_core`).
+Only the terminal's foreground Claude writes: the nearest process named `claude` above the hook must be `hc get`'s `foreground.pid`, so a `claude -p` run inside a session leaves the record alone.
+
+`cwd` is set on `SessionStart` only, as `claude --resume` finds a session from the folder it started in, not from a subfolder Claude moved into later. It is Claude's own folder, not the terminal's start folder: `hc get` reports the start folder as `cwd` (in `t2`: `homeops` while Claude runs in `agx_core`).
 
 ### Button (Herdr mod `my-pane`)
 

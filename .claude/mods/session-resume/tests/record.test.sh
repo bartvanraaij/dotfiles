@@ -66,5 +66,22 @@ if [ ! -e "$d/t8.json" ] && [ -e "$d/t7.json" ]; then pass=$((pass+1)); else fai
 setup; unset CLAUDE_RESUME_SKIP_FOREGROUND; export FAKE_GET='{"title":"x","foreground":{"pid":999999}}'; run "$start"
 if [ ! -e "$REC" ]; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: nested claude wrote the record"; fi; teardown
 
+setup; run "$start"; run '{"hook_event_name":"Stop","session_id":"s1","cwd":"/a b/sub","transcript_path":"/x/s1.jsonl"}'
+check "stop keeps the folder the session started in" '.cwd=="/a b"'; teardown
+
+setup; mkdir -p "$(dirname "$REC")"; printf '{}\n{}\n' > "$REC"; run "$start"; check "a record with two values recovers" '.session=="s1"'; teardown
+
+# Foreground check with a real process named claude: the hook writes only when its nearest claude ancestor
+# is the terminal's foreground process, so a nested `claude -p` under the foreground Claude writes nothing.
+setup; unset CLAUDE_RESUME_SKIP_FOREGROUND; ln -s "$(command -v bash)" "$T/bin/claude"
+printf '%s' "$start" > "$T/in.json"
+"$T/bin/claude" -c 'FAKE_GET="{\"title\":\"x\",\"foreground\":{\"pid\":$$}}" bash "$0" < "$1"; :' "$HOOK" "$T/in.json"
+check "foreground claude writes" '.session=="s1"'; teardown
+
+setup; unset CLAUDE_RESUME_SKIP_FOREGROUND; ln -s "$(command -v bash)" "$T/bin/claude"
+printf '%s' "$start" > "$T/in.json"; outer=$$
+"$T/bin/claude" -c "FAKE_GET='{\"title\":\"x\",\"foreground\":{\"pid\":$outer}}' bash \"\$0\" < \"\$1\"; :" "$HOOK" "$T/in.json"
+if [ ! -e "$REC" ]; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: nested claude under the foreground wrote the record"; fi; teardown
+
 echo "$pass passed, $fail failed"
 [ $fail = 0 ]

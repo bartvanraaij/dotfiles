@@ -4,8 +4,8 @@
 // the terminal's title, the folder, and the agent's status; buttons split, zoom and close
 // this pane. Props from the app: { pane, terminal }. Click: focus the pane.
 // A Claude session also gets a chip with its context size and a bar toward compaction (~/.claude/statusline.sh),
-// and a badge on its icon once keep-alive pings stop (clock) and once its prompt cache is cold (triangle), from cache-keeper; a keep-alive ping's done shows
-// as idle (done.js).
+// and left of that chip a mark once keep-alive pings stop (clock) and once its prompt cache is cold (triangle), from cache-keeper;
+// a keep-alive ping's done shows as idle (done.js).
 // A bare shell whose Claude session a reboot or crash ended gets a "Resume Claude session" button (resume.js).
 
 import { View, div, svg, image } from "gpui-kit";
@@ -128,14 +128,11 @@ export default class Pane extends View {
         .child(div().absolute().top(0).left(0).h_full().rounded(3).bg(contextColor(pct, t)).w(`${Math.min(100, Math.max(0, pct ?? 0))}%`)));
   }
 
-  // The program icon, with the cache badge on its corner once pings stop or the cache is cold.
-  programIcon(p, t) {
-    const pic = icon(p.program, 14, t.dim);
+  // The cache mark once pings stop (clock) or the cache is cold (triangle), left of the context chip.
+  cacheIcon(p) {
     const mark = isClaude(p) ? cacheMark(this.cache, p.status, this.context?.tokens, Date.now() / 1000) : null;
-    if (!mark) return pic;
-    return div().relative().size(14).flex_none()
-      .when(Boolean(pic), (el) => el.child(pic))
-      .child(div().id(`cache-${p.pane}`).absolute().right(-7).bottom(-6).tooltip(mark.tip).child(cacheBadge("my-pane", mark.kind, 15, t.background)));
+    if (!mark) return null;
+    return div().id(`cache-${p.pane}`).flex_none().tooltip(mark.tip).child(cacheBadge("my-pane", mark.kind, 16));
   }
 
   me() {
@@ -161,7 +158,8 @@ export default class Pane extends View {
     const p = this.me();
     if (!p) return div();
     const name = p.name || ((p.program?.agent || p.program?.shell) && p.program.name) || p.title || p.program?.name || "shell";
-    const pic = this.programIcon(p, t);
+    const pic = icon(p.program, 14, t.dim);
+    const cache = this.cacheIcon(p);
     this.unseen = nextUnseen(this.unseen, p.status, null);
     const st = shownStatus(p.status, this.cache ? this.cache.lastTurnPing === true : null, this.unseen);
     const chip = isClaude(p) ? this.chip(p, t) : null;
@@ -190,6 +188,7 @@ export default class Pane extends View {
         .child(div().flex_initial().min_w_0().truncate().text_color(t.dim).child(folder(p.cwd)))
         .child(resume)
         .child(div().flex_1()))
+      .when(Boolean(cache), (el) => el.child(cache))
       .when(Boolean(chip), (el) => el.child(chip))
       .when(st === "working", el => el.child(svg("mods/workspace-chrome/spinner.svg").size(12).flex_none().text_color(t.working).spin(900)))
       .when(st === "blocked", el => el.child(div().flex_none().px(6).h(18).flex().items_center().rounded(5).bg(t.blocked + "26").text_size(10.5).font_semibold().text_color(t.blocked).child("Needs you")))

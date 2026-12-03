@@ -32,7 +32,7 @@
                 "mod": "my-spaces"
               },
               "size": {
-                "weight": 1
+                "weight": 2
               },
               "min": 90
             },
@@ -47,6 +47,17 @@
               },
               "min": 90,
               "hidden": true
+            },
+            {
+              "id": "todos",
+              "type": "block",
+              "content": {
+                "mod": "todos"
+              },
+              "size": {
+                "weight": 1
+              },
+              "min": 90
             }
           ]
         },

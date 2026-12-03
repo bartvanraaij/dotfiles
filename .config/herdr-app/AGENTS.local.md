@@ -18,3 +18,7 @@ Readers:
 ## Sounds
 
 `settings.json` has `"sounds": { "enabled": false }`. `my-spaces` plays `done` and `blocked` on agent status changes instead, so a keep-alive ping (a short turn that ends `done`) stays silent; its done column, and the pane header's done dot, show as idle, unless real work finished before the ping and nobody has looked yet (`done.js`, in both mods). Herdr reports `done` only for an agent that finished while not looked at, so the done sound keeps Herdr's own rule. Agent toasts are not used for this: in a check on 2026-11-27 none reached `my-toast` for a terminal in the shown tab or without a pane.
+
+## Todos
+
+`todos.json` holds the Todos list's todos (`mods/todos`). Writers: `~/.claude/herdr-todo.sh` (Claude, via `~/.claude/rules/herdr-todos.md`) and the mod's × button. The script writes via rename; the mod writes with `writeTextFile(path, text, expected)` and retries once. Design: `DESIGN-todos.md`.

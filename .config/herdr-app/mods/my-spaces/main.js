@@ -50,7 +50,8 @@ function sessionTitle(a) {
   return raw;
 }
 
-const isClaude = (p) => p.app === "claude-code" || p.program?.key === "claude";
+// A shell keeps the app Claude last reported, so a bare shell is never Claude.
+const isClaude = (p) => !p.program?.shell && (p.app === "claude-code" || p.program?.key === "claude");
 // cache-keeper's state for a Herdr terminal; `lastTurnPing` marks a turn that was only a keep-alive ping.
 const CACHE_STATE = (address) => `${home()}/.cache/claude-cache/state/${address}.json`;
 const TTL_SEC = { "1h": 3600, "5m": 300 };

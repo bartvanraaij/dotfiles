@@ -205,7 +205,7 @@ export default class ClaudeUsage extends View {
           .child(div().flex_shrink(1).min_w(0).truncate().text_color(muted ? t.muted : t.foreground).child(title))
           .child(div().flex_none().text_color(t.muted).child("·")))
         .child(div().flex_none().max_w(160).truncate().text_color(title || muted ? t.muted : t.foreground).child(folder))
-        .when(Boolean(mark), (el) => el.child(div().flex_1().min_w(0)).child(div().id(`ctx-${a.address}-cache`).flex_none().tooltip(mark.tip)
+        .when(Boolean(mark), (el) => el.child(div().flex_1().min_w(0)).child(div().id(`ctx-${a.address}-cache`).flex_none().self_center().tooltip(mark.tip)
           .child(cacheBadge("claude-usage", mark.kind, 15)))))
       .child(this.row(`ctx-${a.address}-row`, t, {
         pct: used, color: contextColor(used, t), text: contextText(used, t, settings().dark),

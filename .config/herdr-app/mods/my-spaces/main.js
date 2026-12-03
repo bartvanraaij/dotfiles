@@ -5,6 +5,7 @@
 // that session (sessions.json); a header with a dot in the project's color heads each project.
 // Rule: ~/.claude/rules/herdr-app.md ("Session title and project"). A session shows its terminals as a box per tab, a column per
 // terminal, and in that box whether it needs you. Click to switch, right-click for its menu, drag to reorder.
+// Drag a project's header to move the project with all its sessions; the order is kept in shared("project.order").
 // Herdr's own session order and agent order follow this list, so the keys that switch sessions or agents
 // go top to bottom here; the Dock icon counts the agents waiting for you.
 // Herdr's own sounds are off (settings.json "sounds"): the done and blocked sounds play here, so a keep-alive
@@ -84,6 +85,9 @@ export default class Spaces extends View {
     this.liveText = null;
     this.pressed = null;
     this.over = null;
+    this.dragProject = null; // the project whose header is dragged
+    this.overProject = null; // the project it would land next to
+    this.listSize = null; // the list's box, to drop nothing when released outside it
     this.scroll = ScrollHandle.new(); // the list's position: the active space is brought into view through it
     this.activeAt = -1; // the active space's place among the list's children (headers and rows), -1 when not drawn
     this.machines = [];
@@ -248,7 +252,7 @@ export default class Spaces extends View {
   // The rows, under a header per machine once one isn't this computer.
   grouped(t, collapsed) {
     const rows = this.ordered();
-    const draw = (r, project, fill) => (collapsed ? this.compact(r, project, fill, t) : this.row(r, t));
+    const draw = (r, project, fill, last) => (collapsed ? this.compact(r, project, fill, t) : this.row(r, project, last, t));
     // Where the active space's row lands among the children this returns: the list scrolls by its direct
     // children, and machine headers, login notes and loading rows count too.
     this.activeAt = -1;
@@ -329,8 +333,8 @@ export default class Spaces extends View {
     });
   }
 
-  // Rows per project as [project, rows], in the order projects first appear; sessions in no project
-  // go last, under "Other" (null).
+  // Rows per project as [project, rows]: projects in their dragged order, the others after them in the order
+  // they first appear; sessions in no project go last, under "Other" (null).
   projectGroups(rows) {
     const groups = new Map();
     for (const r of rows) {
@@ -338,9 +342,42 @@ export default class Spaces extends View {
       if (!groups.has(project)) groups.set(project, []);
       groups.get(project).push(r);
     }
-    const order = [...groups.keys()].filter((p) => p !== null);
+    const kept = this.projectOrder();
+    const rank = (p, i) => (kept.includes(p) ? kept.indexOf(p) : kept.length + i);
+    const order = [...groups.keys()].filter((p) => p !== null).map((p, i) => [p, rank(p, i)]).sort((a, b) => a[1] - b[1]).map(([p]) => p);
     if (groups.has(null)) order.push(null);
     return order.map((p) => [p, groups.get(p)]);
+  }
+
+  projectOrder() {
+    const kept = shared("project.order");
+    return Array.isArray(kept) ? kept.filter((p) => typeof p === "string") : [];
+  }
+
+  // Puts the dragged project before the project it was dropped on when it came from below, after it when it
+  // came from above. Projects without sessions keep their place in the stored order.
+  dropProject(from, to) {
+    const kept = this.projectOrder();
+    const shown = [...new Set(this.sidebarOrder(spaces()).map((s) => this.projectOf(s)).filter((p) => p !== null))];
+    const order = [...kept, ...shown.filter((p) => !kept.includes(p))];
+    const down = order.indexOf(from) < order.indexOf(to);
+    order.splice(order.indexOf(from), 1);
+    order.splice(order.indexOf(to) + (down ? 1 : 0), 0, from);
+    setShared("project.order", order);
+  }
+
+  // Marks the project under the pointer as the drop target while a project header is dragged. "Other" is no target.
+  dragOver(project, cx) {
+    if (this.dragProject === null || this.overProject === project) return;
+    this.overProject = project;
+    cx.notify();
+  }
+
+  // Which way the dragged project moves past the target: "up", "down" or null.
+  dropSide(project) {
+    if (this.dragProject === null || this.overProject !== project || project === null || project === this.dragProject) return null;
+    const order = [...new Set(this.sidebarOrder(spaces()).map((s) => this.projectOf(s)))];
+    return order.indexOf(this.dragProject) < order.indexOf(project) ? "down" : "up";
   }
 
   // The sessions as this list draws them: per machine, this computer first, then per project.
@@ -355,7 +392,7 @@ export default class Spaces extends View {
   // session's project is known: a session counted under "Other" for a moment would move its project's
   // place for good. A move that leaves the order as it was isn't tried again.
   keepOrder(sp, order) {
-    if (checking() || !this.loaded || this.pressed !== null) return;
+    if (checking() || !this.loaded || this.pressed !== null || this.dragProject !== null) return;
     if (!sp.every((s) => s.id in this.sessions || this.terminalsByTab(s).flat().every((p) => p.cwd))) return;
     const key = sp.map((s) => s.id).join();
     for (const m of new Set(sp.map((s) => s.machine ?? null))) {
@@ -440,10 +477,10 @@ export default class Spaces extends View {
       const fill = this.fill(project, t);
       if (!collapsed) list.push(this.projectHeader(project, fill, mine.some((r) => r.w.active), t));
       else if (list.length) list.push(div().id(`project-gap-${project ?? "other"}`).h(8).flex_none());
-      for (const r of mine) {
+      mine.forEach((r, k) => {
         if (r.w.active) active = list.length;
-        list.push(draw(r, project, fill));
-      }
+        list.push(draw(r, project, fill, k === mine.length - 1));
+      });
     }
     return { list, active };
   }
@@ -458,7 +495,8 @@ export default class Spaces extends View {
   // A dot in the project's color and its name in bold SF Pro (Herdr's Geist draws no bold); no count, as
   // the sessions are listed under it. The project holding the active session has a larger dot in a tinted
   // ring and its name in its color; the name keeps its font and size, so switching projects moves no text.
-  // The claude-usage mod draws the same header; keep the two alike.
+  // The claude-usage mod draws the same header; keep the two alike. A project's header drags the project;
+  // a line shows where it lands: above this header, or under the project's last row (see row).
   projectHeader(project, fill, active, t) {
     // The dot's slot is as wide as the active dot, so the names line up; the ring draws past it.
     const dot = h_flex().w(10).h(10).flex_none().items_center().justify_center()
@@ -466,7 +504,12 @@ export default class Spaces extends View {
         ? h_flex().size(16).flex_none().rounded(8).bg(mix(fill, t.chrome, 0.3)).items_center().justify_center()
             .child(div().size(10).rounded(5).bg(fill))
         : div().size(8).rounded(4).bg(fill));
-    return h_flex().id(`project-${project ?? "other"}`).h(32).flex_none().pt(8).px(8).gap(8).items_center()
+    return h_flex().id(`project-${project ?? "other"}`).relative().h(32).flex_none().pt(8).px(8).gap(8).items_center()
+      .when(project !== null, (el) => el.cursor_grab()
+        .on_mouse_down("left", (_e, cx) => { this.dragProject = project; this.overProject = project; cx.notify(); }))
+      .on_mouse_move((_e, cx) => this.dragOver(project, cx))
+      .when(this.dragProject !== null && this.dragProject === project, (el) => el.opacity(0.5))
+      .when(this.dropSide(project) === "up", (el) => el.child(div().absolute().left(0).right(0).top(0).h(2).bg(t.accent)))
       .child(dot)
       .child(div().flex_1().min_w(0).truncate().font_family("SF Pro").font_bold().text_size(12)
         .text_color(active ? fill : t.muted).child(project ?? "Other"));
@@ -532,7 +575,7 @@ export default class Spaces extends View {
     return color;
   }
 
-  row({ w, i }, t) {
+  row({ w, i }, project, last, t) {
     const on = w.active;
     const fromIndex = this.pressed === null ? -1 : spaces().findIndex(s => s.id === this.pressed);
     const tabs = this.terminalsByTab(w);
@@ -549,6 +592,8 @@ export default class Spaces extends View {
       .when(on, (el) => el.bg(t.selected))
       .when(!on, (el) => el.hover((s) => s.bg(t.hover)))
       .when(this.pressed === w.id && this.over !== w.id, (el) => el.opacity(0.5))
+      .when(this.dragProject !== null && this.dragProject === project, (el) => el.opacity(0.5))
+      .when(last && this.dropSide(project) === "down", (el) => el.child(div().absolute().left(0).right(0).bottom(0).h(2).bg(t.accent)))
       .when(this.pressed !== null && this.over === w.id && this.pressed !== w.id, (el) => el.child(
         div().absolute().left(0).right(0).h(2).bg(t.accent)
           .when(fromIndex < i, line => line.bottom(0))
@@ -559,6 +604,7 @@ export default class Spaces extends View {
         this.over = w.id;
       })
       .on_mouse_move((_e, cx) => {
+        this.dragOver(project, cx);
         const source = spaces().find(s => s.id === this.pressed);
         const over = source && (source.machine ?? null) === (w.machine ?? null) ? w.id : null;
         if (this.pressed !== null && this.over !== over) {
@@ -642,8 +688,23 @@ export default class Spaces extends View {
           .on_click(() => run("space.new")).child(svg("mods/workspace-chrome/plus.svg").size(14))))
       .child(v_flex().flex_1().min_h(0).px(collapsed ? 0 : 8).pb(14).overflow_y_scrollbar().mode("always").track_scroll(this.scroll)
         // A block above (another mod's) growing, or the window resizing, shrinks this list and can push the active space out.
-        .on_size_change((_size, cx) => { if (this.activeAt >= 0) { this.scroll.scroll_to_item(this.activeAt); cx.notify(); } })
+        .on_size_change((size, cx) => { this.listSize = size; if (this.activeAt >= 0) { this.scroll.scroll_to_item(this.activeAt); cx.notify(); } })
         .on_mouse_up("left", (_e, cx) => { this.pressed = null; cx.notify(); })
+        // A project drag follows the pointer out of the list: released outside it, or once the window lost the release, it drops nothing.
+        .on_window_mouse_move((e, cx) => {
+          if (this.dragProject === null) return;
+          if (e.pressed_button !== "left") { this.dragProject = null; this.overProject = null; cx.notify(); return; }
+          const { x, y } = e.local_position, size = this.listSize;
+          if (size && (x < 0 || y < 0 || x > size.width || y > size.height)) this.dragOver(null, cx);
+        })
+        .on_window_mouse_up("left", (_e, cx) => {
+          if (this.dragProject === null) return;
+          const from = this.dragProject, to = this.overProject;
+          this.dragProject = null;
+          this.overProject = null;
+          if (to !== null && to !== from) this.dropProject(from, to);
+          cx.notify();
+        })
         .children(list));
   }
 }

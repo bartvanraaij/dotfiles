@@ -14,7 +14,7 @@
 - Why: commit bodies never get read. The subject carries everything, the type makes the log filterable, and the ticket links the context.
 
 ## PR descriptions
-- The format comes from the repo's AGENTS.md (in agx_core: §11, with a Changes and a Decisions format; ask which one before writing). A repo without one: title in the commit subject format, one or two opening sentences, then short bold-labelled parts only when there is something to say.
+- The format comes from the repo's AGENTS.md (in merlin-api: §11, with a Changes and a Decisions format; ask which one before writing). A repo without one: title in the commit subject format, one or two opening sentences, then short bold-labelled parts only when there is something to say.
 
 ## Writing voice (PRs, comments, write-ups)
 - No "christmas tree". Use formatting only when it helps the reader: a bold short section header, a table when people compare or scan rows, a list for separate items. No decorative italics, checkboxes, blockquotes or emoji sprinkles (a single emoji for tone is fine).
@@ -28,7 +28,7 @@
 - The post shows under my name, so end every post with exactly `_Co-Authored by Claude <model> (Claude Code)_`, e.g. `_Co-Authored by Claude Opus 5.5 (Claude Code)_`. Always "Co-Authored", never "Generated with" or "Written by", because I may edit the text afterwards.
 - Never use first person ("I", "my", "we") for work only the agent did; it reads as me. Write impersonally ("Keeping this as is, because...") or refer to Claude in third person.
 - Confirm with me before posting anything I didn't explicitly ask for.
-- Bitbucket (PRs, comments, tasks) goes through the Atlassian MCP (see `mcp-operations.md`); there is no Bitbucket CLI.
+- GitHub (merlin-api, merlin-web) goes through `gh`. Bitbucket (agx_azure_iac, and the old agx_core/agx_merlin pull requests) goes through the Atlassian MCP (see `mcp-operations.md`); there is no Bitbucket CLI.
 - In review comments, tables are welcome when they help scanning (finding / where / fix).
 
 ## Handling review feedback

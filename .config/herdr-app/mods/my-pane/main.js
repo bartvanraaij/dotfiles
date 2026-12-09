@@ -3,7 +3,7 @@
 // Shows the program's icon (the app's program table), the agent's name or
 // the terminal's title, the folder, and the agent's status; buttons split, zoom and close
 // this pane. Props from the app: { pane, terminal }. Click: focus the pane.
-// A Claude session also gets a chip with its context size and a bar toward compaction (~/.claude/statusline.sh),
+// A Claude session also gets a chip with its context fill (percent of the way to compaction) and a bar toward it (~/.claude/statusline.sh),
 // and left of that chip a mark once keep-alive pings stop (clock) and once its prompt cache is cold (triangle), from cache-keeper;
 // a keep-alive ping's done shows as idle (done.js).
 // A bare shell whose Claude session a reboot or crash ended gets a "Resume Claude session" button (resume.js).
@@ -117,13 +117,13 @@ export default class Pane extends View {
       .child("Resume Claude session");
   }
 
-  // `222k` and a bar that is full at compaction, gray until its last stretch (contextColor); the numbers on hover.
+  // `55%` of the way to compaction and a bar that is full there, gray until its last stretch (contextColor); the tokens on hover.
   chip(p, t) {
     const c = this.context, pct = contextPct(c);
     if (!c?.tokens) return null;
     return h_flex().id(`ctx-${p.pane}`).flex_none().gap(6).items_center().text_size(11).text_color(t.muted)
       .tooltip(contextTip(c))
-      .child(tokensText(c.tokens))
+      .child(pct != null ? `${pct}%` : tokensText(c.tokens))
       .child(div().relative().w(36).h(5).rounded(3).overflow_hidden().bg(t.raised)
         .child(div().absolute().top(0).left(0).h_full().rounded(3).bg(contextColor(pct, t)).w(`${Math.min(100, Math.max(0, pct ?? 0))}%`)));
   }

@@ -535,12 +535,12 @@ export default class Spaces extends View {
   }
 
   // A box per tab, a column per terminal in it, up to about 22px wide; a Claude session's column
-  // is filled. In a full row (`full`), a waiting Claude's column is red, a done Claude's column is in t.done, a
-  // Claude whose prompt cache goes cold within the hour without another ping is yellow (after red and blue), and
-  // a working Claude's column pulses between its grey and a faded Claude orange (a native loop, so it causes
-  // no redraws); the box itself stays in
-  // `color`, and clicking a column shows that terminal's session, tab and pane.
-  paneBoxes(tabs, color, full, t) {
+  // is filled. A waiting Claude's column is red, a done Claude's column is in t.done, a Claude whose prompt
+  // cache goes cold within the hour without another ping is yellow (after red and blue), and a working
+  // Claude's column pulses between its grey and a faded Claude orange (a native loop, so it causes no
+  // redraws); the box itself stays in `color`. In a full row (`clickable`), clicking a column shows that
+  // terminal's session, tab and pane; in the rail a click selects the whole session.
+  paneBoxes(tabs, color, clickable, t) {
     return h_flex().flex_none().gap(4).items_center().children(tabs.map((list) => {
       // Whole-pixel columns, so a split box draws its halves equally wide; the box's width follows from them.
       // The last column takes what is left inside the border, so the fill meets it after the renderer rounds.
@@ -549,14 +549,14 @@ export default class Spaces extends View {
       list.forEach((p, i) => {
         if (i) columns.push(div().w(1).h_full().flex_none().bg(color));
         const status = shownStatus(p.status, this.pings[p.terminal] ?? null, this.unseen[p.terminal] ?? false);
-        const fill = full && status === "blocked" ? mix(t.blocked, t.chrome, 0.5)
-          : full && status === "done" ? mix(t.done, t.chrome, 0.5)
-          : full && this.soon.has(p.terminal) ? mix(SOON, t.chrome, 0.5)
+        const fill = status === "blocked" ? mix(t.blocked, t.chrome, 0.5)
+          : status === "done" ? mix(t.done, t.chrome, 0.5)
+          : this.soon.has(p.terminal) ? mix(SOON, t.chrome, 0.5)
           : isClaude(p) ? mix(color, t.chrome, 0.5) : null;
         columns.push(div().id(`pane-${p.pane}`).when(i < n - 1, (el) => el.w(width).flex_none()).when(i === n - 1, (el) => el.flex_1()).h_full().when(Boolean(fill), (el) => el.bg(fill))
-          .when(full && p.status === "working", (el) => el.relative().child(div().absolute().top(0).bottom(0).left(0).right(0)
+          .when(p.status === "working", (el) => el.relative().child(div().absolute().top(0).bottom(0).left(0).right(0)
             .bg(mix(claudeOrange(), t.chrome, 0.7)).loop("opacity", { from: 0, to: 1, period: 1200 })))
-          .when(full, (el) => el.on_click((_e, cx) => this.showPane(p, cx))));
+          .when(clickable, (el) => el.on_click((_e, cx) => this.showPane(p, cx))));
       });
       return h_flex().w(2.5 + n * width + (n - 1)).h(10).flex_none().rounded(2.5).overflow_hidden()
         .border(1.25).border_color(color).children(columns);
@@ -635,8 +635,8 @@ export default class Spaces extends View {
       );
   }
 
-  // The rail's cell: one box in the session's project color, a column per terminal across its tabs, without
-  // waiting or done; a dot for a session without terminals.
+  // The rail's cell: one box like a full row's, a column per terminal across its tabs; a dot in the
+  // project's color for a session without terminals.
   compact({ w }, project, fill, t) {
     const terminals = this.terminalsByTab(w).flat();
     return railCell(h_flex()
@@ -650,7 +650,7 @@ export default class Spaces extends View {
       .when(w.active, (el) => el.bg(t.selected))
       .when(!w.active, (el) => el.hover((s) => s.bg(t.hover)))
       .on_click(() => run("space.select", { id: w.id }))
-      .child(terminals.length ? this.paneBoxes([terminals], fill, false, t) : div().size(8).rounded(4).bg(fill)));
+      .child(terminals.length ? this.paneBoxes([terminals], t.dim, false, t) : div().size(8).rounded(4).bg(fill)));
   }
 
   render() {

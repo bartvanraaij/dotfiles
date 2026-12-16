@@ -2,6 +2,8 @@
 
 When I ask to see a diff or changes ("show diff", "show me the changes", also at the end of a bigger task), or to see something in a popup, run the script below directly with Bash. Both scripts return at once; the popup stays open until I close it. Don't wait or poll, and don't repeat the content in the chat. Reply in one line: what the popup shows. I know the keys.
 
+When I'm looking at another tmux window, the script prints `the popup opens when you switch to window <name>`: the popup waits on this session's window and opens the moment I switch to it. Say that in the reply line.
+
 ## Diffs
 
 ```sh

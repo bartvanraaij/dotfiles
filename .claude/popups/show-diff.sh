@@ -104,9 +104,9 @@ fi
 
 title="#[fg=#{@popup-title}]$(printf " diff: %s%s " "$name" "${*:+ $*}" | sed "s/#/##/g")"
 
-# display-popup blocks until the popup closes; run it detached so the caller returns.
 # Popup colors come from popup-style in ~/.config/tmux/theme-*.conf.
+. "$(dirname "$script")/open-popup.sh"
 # shellcheck disable=SC2086 # popup_env holds separate -e flags
-tmux display-popup -E -w 95% -h 95% $popup_env \
+open_popup -E -w 95% -h 95% $popup_env \
     -d "$dir" -T "$title" \
-    "'$script' __browse $*" >/dev/null 2>&1 &
+    "'$script' __browse $*"

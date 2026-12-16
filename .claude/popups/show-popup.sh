@@ -78,6 +78,6 @@ else
     width=90%
 fi
 
-# display-popup blocks until the popup closes; run it detached so the caller returns.
-tmux display-popup -E -w "$width" -h 90% -T "#[fg=#{@popup-title}] $(printf %s "$title" | sed "s/#/##/g") " \
-    "'$script' __render '$file' '$lang' $cleanup" >/dev/null 2>&1 &
+. "$(dirname "$script")/open-popup.sh"
+open_popup -E -w "$width" -h 90% -T "#[fg=#{@popup-title}] $(printf %s "$title" | sed "s/#/##/g") " \
+    "'$script' __render '$file' '$lang' $cleanup"

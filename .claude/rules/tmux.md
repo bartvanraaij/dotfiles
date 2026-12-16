@@ -3,7 +3,7 @@
 I work in Ghostty with tmux. Every Claude session runs in a tmux pane of the default server; `$TMUX_PANE` is this session's pane id (e.g. `%23`). Session `main` holds the windows; each further Ghostty window gets a session grouped with it (`main-1`, ...), so they share the same windows.
 
 What my words mean:
-- "pane", "split", "open this next to this one": a tmux pane split from this session's pane (`$TMUX_PANE`), never the focused pane.
+- "pane", "split", "open this next to this one": a tmux pane split from this session's pane (`-t "$TMUX_PANE"`): by the time the command runs I may be in another pane, and tmux without a target splits the active one.
 - "window" or "tab": a tmux window.
 - "popup", "show in a popup", "show diff": a tmux popup through the scripts in `tmux-popups.md`.
 - "the agent in X", "the other session": another Claude session. Find it with ListAgents and message it with SendMessage (`cross-session-messages.md`).

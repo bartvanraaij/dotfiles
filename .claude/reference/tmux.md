@@ -64,3 +64,4 @@ Prefix `C-a`. Status line on top; pane titles on the top border.
 - `status-right` runs `claude-usage.sh` (5-hour usage from `~/.cache/claude-usage`).
 - Colors come from `theme-dark.conf` / `theme-light.conf`; custom options like `@accent`, `@muted`, `@claude-working` live there.
 - Popups: only through `~/.claude/popups/` (rule `tmux-popups.md`).
+- Keys tmux never gets: Ctrl+arrows (macOS switches desktops and opens Mission Control) and Option+Left/Right (Ghostty sends word jumps, `esc:b`/`esc:f`). So `prefix C-arrow` and `prefix M-Left/M-Right` don't work; resize left/right with the mouse. `prefix M-Up/M-Down` work (checked 2026-12-16).

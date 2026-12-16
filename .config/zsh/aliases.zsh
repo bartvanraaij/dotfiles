@@ -4,8 +4,8 @@ alias python="python3"
 alias pip="pip3"
 
 # exa, prettier ls replacement
-alias ls="eza -a --icons"
-alias la="eza -a --long --icons --header --no-user --git"
+alias ls="eza -a --icons=auto"
+alias la="eza -a --long --icons=auto --header --no-user --git"
 
 # Myonlinestore Psalm single file
 alias mospsalm="vendor/bin/psalm --config=psalm.xml.dist --show-info=true  --ignore-baseline"

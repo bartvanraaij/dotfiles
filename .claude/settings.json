@@ -66,7 +66,7 @@
     "diffpane@diffpane": true,
     "chrome-devtools-mcp@claude-plugins-official": true,
     "cache-keeper@cache-keeper": true,
-    "session-resume@session-resume": true
+    "session-resume@session-resume": false
   },
   "extraKnownMarketplaces": {
     "dotnet-agent-skills": {

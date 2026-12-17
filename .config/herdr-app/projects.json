@@ -1,9 +1,9 @@
 {
   "Merlin": [
-    "~/.herdr/worktrees/agx_core",
-    "~/.herdr/worktrees/agx_merlin",
-    "~/Dev/agx_core*",
-    "~/Dev/agx_merlin*",
+    "~/.herdr/worktrees/merlin-api",
+    "~/.herdr/worktrees/merlin-web",
+    "~/Dev/merlin-api*",
+    "~/Dev/merlin-web*",
     "~/Dev/merlin-prototype"
   ],
   "Homeops": [

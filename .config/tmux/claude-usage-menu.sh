@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Menu with Claude Code's 5-hour and weekly limits, styled after /usage. Opens on a click on the usage in
-# the status line (MouseDown1Status in tmux.conf) or on prefix u; a click anywhere outside it, q or Escape
-# closes it.
+# the status line (MouseDown1Status in tmux.conf) or on prefix u; a click anywhere outside it, prefix u
+# (or u), q or Escape closes it.
 # A tmux menu instead of a popup: tmux draws it complete in one go, where a popup shows empty until
 # its command has drawn. $1 is the client to show it on.
 # Data comes from ~/.claude/statusline.sh: "<used_pct> <resets_at>" per window.
@@ -36,8 +36,13 @@ for c in green yellow red; do mix "track_$c" "${!c}" "$bg" 22; done
 # undoes the dim, so it shows in full color. tmux counts a row's width in bytes, style codes included,
 # and adds a ">" to rows longer than the terminal is wide: the bar rows on most terminals. The closing
 # fg in the background color hides it.
+# The menu's own text color is its background color, so rows set their own: it hides the "(u)" that tmux
+# draws after the close row's name.
 items=()
-row() { items+=("-#[nodim]$1#[fg=#$bg]" "" ""); }
+row() { items+=("-#[nodim fg=#$text]$1#[fg=#$bg]" "" ""); }
+# The blank first row, chosen by u: an open menu takes every key, so prefix u reaches it as a plain u
+# (the menu ignores the prefix) and closes it.
+close_row() { items+=(" " u ""); }
 
 # One limit: title, bar with "N%", and a muted line. $1 title, $2 cache file, $3 window length in
 # seconds, $4 "session" or "week".
@@ -96,7 +101,7 @@ block() {
   row "#[fg=#$muted]$when"
 }
 
-row ""
+close_row
 block "Current session" "$HOME/.cache/claude-usage" 18000 session
 row ""
 block "Current week" "$HOME/.cache/claude-usage-7d" 604800 week
@@ -104,8 +109,9 @@ block "Current week" "$HOME/.cache/claude-usage-7d" 604800 week
 # -O and -M: a click outside closes the menu, also when opened from run-shell instead of the mouse binding.
 # -x client_width: tmux moves a menu that doesn't fit back to the terminal's right edge, under the usage.
 # ("-x R" is the right edge of the active pane, not of the terminal.)
+# -H in the menu's own colors: hovering the close row doesn't light it up.
 # @claude-usage-open holds the client with the menu open: claude-usage.sh shows its usage darker. Closing the
 # menu gives the active pane focus again, and the pane-focus-in hook in tmux.conf unsets it.
 exec tmux set -g @claude-usage-open "$client" \; \
   display-menu -O -M -c "$client" -x "#{client_width}" -y S -b rounded \
-  -s "bg=#$bg,fg=#$text" -S "bg=#$bg,fg=#$border" -T "#[fg=#$text] Claude usage " -- "${items[@]}"
+  -s "bg=#$bg,fg=#$bg" -H "bg=#$bg,fg=#$bg" -S "bg=#$bg,fg=#$border" -T "#[fg=#$text] Claude usage " -- "${items[@]}"

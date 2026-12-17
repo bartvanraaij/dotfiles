@@ -41,122 +41,6 @@
     ],
     "defaultMode": "auto"
   },
-  "model": "opus",
-  "statusLine": {
-    "type": "command",
-    "command": "~/.claude/statusline.sh"
-  },
-  "enabledPlugins": {
-    "frontend-design@claude-plugins-official": true,
-    "superpowers@claude-plugins-official": true,
-    "context7@claude-plugins-official": false,
-    "code-simplifier@claude-plugins-official": false,
-    "typescript-lsp@claude-plugins-official": true,
-    "claude-code-setup@claude-plugins-official": false,
-    "claude-md-management@claude-plugins-official": false,
-    "dotnet@dotnet-agent-skills": false,
-    "dotnet-diag@dotnet-agent-skills": false,
-    "dotnet-nuget@dotnet-agent-skills": false,
-    "swift-lsp@claude-plugins-official": false,
-    "caveman@caveman": false,
-    "opendesign@opendata-skills": false,
-    "feature-dev@claude-plugins-official": true,
-    "csharp-lsp@claude-plugins-official": false,
-    "microsoft-docs@claude-plugins-official": false,
-    "diffpane@diffpane": true,
-    "chrome-devtools-mcp@claude-plugins-official": true,
-    "cache-keeper@cache-keeper": true,
-    "session-resume@session-resume": false
-  },
-  "extraKnownMarketplaces": {
-    "dotnet-agent-skills": {
-      "source": {
-        "source": "github",
-        "repo": "dotnet/skills"
-      }
-    },
-    "caveman": {
-      "source": {
-        "source": "github",
-        "repo": "JuliusBrussee/caveman"
-      }
-    },
-    "opendata-skills": {
-      "source": {
-        "source": "github",
-        "repo": "tryopendata/skills"
-      }
-    },
-    "diffpane": {
-      "source": {
-        "source": "directory",
-        "path": "/Users/bartvanraaij/Dev/diffpane"
-      }
-    },
-    "chrome-devtools-plugins": {
-      "source": {
-        "source": "github",
-        "repo": "ChromeDevTools/chrome-devtools-mcp"
-      }
-    },
-    "cache-keeper": {
-      "source": {
-        "source": "directory",
-        "path": "/Users/bartvanraaij/.claude/mods/cache-keeper"
-      }
-    },
-    "session-resume": {
-      "source": {
-        "source": "directory",
-        "path": "/Users/bartvanraaij/.claude/mods/session-resume"
-      }
-    }
-  },
-  "feedbackDrafts": "notify",
-  "effortLevel": "high",
-  "modelSettings": {
-    "claude-opus-5-5": {
-      "effortLevel": "high",
-      "autoCompactWindow": "auto"
-    },
-    "claude-sonnet-5-5": {
-      "autoCompactWindow": "auto"
-    },
-    "claude-fable-5-2": {
-      "autoCompactWindow": "auto"
-    },
-    "claude-haiku-5-5": {
-      "autoCompactWindow": "auto"
-    },
-    "claude-fable-5-1": {
-      "autoCompactWindow": "auto"
-    },
-    "claude-sonnet-5": {
-      "autoCompactWindow": "auto"
-    },
-    "claude-opus-5": {
-      "autoCompactWindow": "auto"
-    },
-    "claude-fable-5": {
-      "autoCompactWindow": "auto"
-    },
-    "claude-opus-4-8": {
-      "autoCompactWindow": "auto"
-    },
-    "claude-opus-4-7": {
-      "autoCompactWindow": "auto"
-    }
-  },
-  "promptSuggestionEnabled": false,
-  "tui": "fullscreen",
-  "theme": "auto",
-  "editorMode": "normal",
-  "verbose": true,
-  "idleCompaction": false,
-  "switchModelsOnFlag": true,
-  "fileCheckpointingEnabled": false,
-  "inputNeededNotifEnabled": true,
-  "agentPushNotifEnabled": true,
   "hooks": {
     "UserPromptSubmit": [
       {
@@ -251,5 +135,121 @@
         ]
       }
     ]
-  }
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "~/.claude/statusline.sh"
+  },
+  "enabledPlugins": {
+    "frontend-design@claude-plugins-official": true,
+    "superpowers@claude-plugins-official": true,
+    "context7@claude-plugins-official": false,
+    "code-simplifier@claude-plugins-official": false,
+    "typescript-lsp@claude-plugins-official": true,
+    "claude-code-setup@claude-plugins-official": false,
+    "claude-md-management@claude-plugins-official": false,
+    "dotnet@dotnet-agent-skills": false,
+    "dotnet-diag@dotnet-agent-skills": false,
+    "dotnet-nuget@dotnet-agent-skills": false,
+    "swift-lsp@claude-plugins-official": false,
+    "caveman@caveman": false,
+    "opendesign@opendata-skills": false,
+    "csharp-lsp@claude-plugins-official": false,
+    "microsoft-docs@claude-plugins-official": false,
+    "diffpane@diffpane": true,
+    "chrome-devtools-mcp@claude-plugins-official": true,
+    "cache-keeper@cache-keeper": true,
+    "session-resume@session-resume": false
+  },
+  "extraKnownMarketplaces": {
+    "dotnet-agent-skills": {
+      "source": {
+        "source": "github",
+        "repo": "dotnet/skills"
+      }
+    },
+    "caveman": {
+      "source": {
+        "source": "github",
+        "repo": "JuliusBrussee/caveman"
+      }
+    },
+    "opendata-skills": {
+      "source": {
+        "source": "github",
+        "repo": "tryopendata/skills"
+      }
+    },
+    "diffpane": {
+      "source": {
+        "source": "directory",
+        "path": "/Users/bartvanraaij/Dev/diffpane"
+      }
+    },
+    "chrome-devtools-plugins": {
+      "source": {
+        "source": "github",
+        "repo": "ChromeDevTools/chrome-devtools-mcp"
+      }
+    },
+    "cache-keeper": {
+      "source": {
+        "source": "directory",
+        "path": "/Users/bartvanraaij/.claude/mods/cache-keeper"
+      }
+    },
+    "session-resume": {
+      "source": {
+        "source": "directory",
+        "path": "/Users/bartvanraaij/.claude/mods/session-resume"
+      }
+    }
+  },
+  "feedbackDrafts": "notify",
+  "effortLevel": "high",
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "high",
+      "autoCompactWindow": "auto"
+    },
+    "claude-sonnet-5-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-fable-5-2": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-haiku-5-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-fable-5-1": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-sonnet-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-opus-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-fable-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-opus-4-8": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-opus-4-7": {
+      "autoCompactWindow": "auto"
+    }
+  },
+  "promptSuggestionEnabled": false,
+  "askUserQuestionTimeout": "never",
+  "tui": "fullscreen",
+  "timeFormat": "24-hour",
+  "theme": "auto",
+  "editorMode": "normal",
+  "verbose": true,
+  "idleCompaction": false,
+  "switchModelsOnFlag": true,
+  "fileCheckpointingEnabled": false,
+  "inputNeededNotifEnabled": true,
+  "agentPushNotifEnabled": true
 }

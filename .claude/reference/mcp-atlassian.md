@@ -63,3 +63,4 @@ Verified 2026-12-08 (cloudId `agxeed.atlassian.net`):
 - Verified 2026-12-15: `createJiraIssue` sets components through `fields` `[{"key": "components", "value": ["Merlin API"]}]` (no `additional_fields` input any more). CoreAPI V1 tasks use the summary prefix "CoreAPI V1: " and often have no epic.
 - Verified 2026-12-15: User Scoped Access tasks go under epic `MERLIN-9` (`parent`), component "Merlin API".
 - Verified 2026-12-17: `createJiraIssueLink` (executeWrite): `linkType` ("Relates", "Blocks", ...), `inwardIssue`, `outwardIssue` (with Blocks, inward blocks outward), optional `comment`. Epic is the `parent` field, not a link.
+- Verified 2026-12-17: `transitionJiraIssue` with `targetStatus` `{"name": "Done"}` moves a MERLIN Bug to Done without looking up the transition id.

@@ -1,7 +1,11 @@
 # Git, PR and review conventions
 
 ## Commits
-- Only commit or push when I ask. Never auto-commit while brainstorming, planning or implementing. Two exceptions have their own rule: the dotfiles repo (`dotfiles-commits.md`) and the planning folders (`superpowers-planning-files.md`).
+- Commit on your own, without asking, once a piece of work is done and the build and tests pass. No commits for half-done work or while brainstorming or planning.
+- Only on a feature branch, never on `main` or the repo's default branch. Work on the default branch waits for my ask.
+- Push only when I ask (or through `/ship`): a push starts CI and updates the PR for my colleagues.
+- Until it's pushed, a fix that belongs in the last commit is amended into it; the commits stay shaped as the splitting rule below describes.
+- A project's own CLAUDE.md or memory that says to wait for my ask wins. The dotfiles repo (`dotfiles-commits.md`, also pushes) and the planning folders (`superpowers-planning-files.md`) have their own rule.
 - New work while a PR is open: ask "same PR/branch, or a new branch (which ticket)?" before the first commit. Don't assume either way.
 - One-line messages only. No body paragraphs. The one exception is a `Co-Authored-By:` trailer when an AI agent co-authored the commit.
 - Format: `type(TICKET-123): Verb noun phrase`
@@ -11,7 +15,7 @@
   - The verb doesn't echo the type: `fix(X-1): Prevent crash on empty upload`, not `fix(X-1): Fix crash`.
   - The subject names what the commit changes, never why it exists: `Remove the config entry type annotation`, not `Apply review feedback`. A commit with two unrelated changes gets split, so each subject can name its change.
 - Splitting: every commit must build ("no red intermediates"). Group by layer or coherent unit when signatures ripple; one docs commit at the end is fine.
-- Why: commit bodies never get read. The subject carries everything, the type makes the log filterable, and the ticket links the context.
+- Why: commit bodies never get read. The subject carries everything, the type makes the log filterable, and the ticket links the context. Committing on your own keeps finished work from lying around uncommitted in worktrees; a local commit stays easy to undo or reshape until it's pushed (2026-12-17).
 
 ## PR descriptions
 - The format comes from the repo's AGENTS.md (in merlin-api: §11). Always use its Changes format, without asking; the Decisions format is on hold, also where AGENTS.md says to ask (my decision 2026-12-17: it isn't where I want it yet). A repo without one: title in the commit subject format, one or two opening sentences, then short bold-labelled parts only when there is something to say.

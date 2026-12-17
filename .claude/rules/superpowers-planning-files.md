@@ -6,7 +6,7 @@ Specs, plans, briefs and roadmaps (`docs/superpowers/`) are gitignored working f
 - `docs/superpowers` in every checkout and worktree is a symlink to it.
 - `.git/hooks/post-checkout` (shared by all worktrees) creates the link in each new worktree. A repo with a `core.hooksPath` inside the checkout (husky, vite-hooks) gets no hook, because a new worktree doesn't have that folder yet: the repo's memory says to `ln -s` the link after `git worktree add`.
 - `docs/superpowers` (without trailing slash, so the symlink matches) goes in `.git/info/exclude`: local, shared by all worktrees, no tracked change.
-- Sessions commit there themselves, without asking, whenever they write or update a planning file (one-line subject). Code repositories keep the rule: commit only when I ask.
+- Sessions commit there themselves, without asking, whenever they write or update a planning file (one-line subject). Code repositories follow `git-pr-conventions.md`.
 - Briefs and plans refer to `docs/superpowers/...`, never to an absolute path in one checkout.
 
 ## Setting it up

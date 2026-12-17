@@ -12,8 +12,14 @@ tap "railwaycat/emacsmacport", trusted: true
 tap "supabase/tap", trusted: true
 tap "symfony-cli/tap", trusted: true
 tap "xtool-org/tap", trusted: true
+# Static analysis and lint tool, for (ba)sh scripts
+brew "shellcheck"
+# Static checker for GitHub Actions workflow files
+brew "actionlint"
 # Record and share terminal sessions
 brew "asciinema"
+# Build, manage and test your Auth0 integrations from the command-line
+brew "auth0"
 # Perl compatible regular expressions library with a new API
 brew "pcre2"
 # Core application library for C
@@ -40,6 +46,8 @@ brew "libgit2"
 brew "bat"
 # Cross-platform HTTP benchmarking tool
 brew "bombardier"
+# Official CLI for the Cloudflare API and developer platform
+brew "cloudflare-cli"
 # GNU File, Shell, and Text utilities
 brew "coreutils"
 # Modern, maintained replacement for ls
@@ -150,8 +158,6 @@ brew "ripgrep"
 brew "rustup"
 # Database of common MIME types
 brew "shared-mime-info"
-# Static analysis and lint tool, for (ba)sh scripts
-brew "shellcheck"
 # Cross-shell prompt for astronauts
 brew "starship"
 # Opinionated Lua code formatter
@@ -202,9 +208,13 @@ cask "copilot-cli"
 cask "dbeaver-community"
 # Developer platform
 cask "dotnet-sdk"
+# 0xProto patched with Nerd Fonts developer icons
 cask "font-0xproto-nerd-font"
+# IBM Plex Mono patched with Nerd Fonts developer icons
 cask "font-blex-mono-nerd-font"
+# Fira Code patched with Nerd Fonts developer icons
 cask "font-fira-code-nerd-font"
+# Monospaced typeface for Latin, Greek and Cyrillic
 cask "font-victor-mono"
 # Terminal emulator that uses platform-native UI and GPU acceleration
 cask "ghostty"

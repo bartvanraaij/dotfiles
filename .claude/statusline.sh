@@ -51,9 +51,9 @@ if [ "$observed" = true ]; then
   plain=$'\e[39m'
   now=$(date +%s)
   if [ "$warm" = true ] && [ -n "$expires" ] && [ "$expires" -gt "$now" ]; then
-    until=""
-    [ -n "$session" ] && read -r until 2>/dev/null <"$HOME/.cache/cache-keeper/$session"
-    if [ -z "$until" ] || [ $((expires - 300)) -ge "$until" ]; then
+    # No file: a session that started before cache-keeper wrote one, so nothing is known about its pings.
+    keep="$HOME/.cache/cache-keeper/$session" until=""
+    if [ -n "$session" ] && [ -f "$keep" ] && { read -r until <"$keep"; [ -z "$until" ] || [ $((expires - 300)) -ge "$until" ]; }; then
       cache_part=" | ${yellow}󰅐 cold in $(((expires - now + 59) / 60))m${plain}"
     fi
   else

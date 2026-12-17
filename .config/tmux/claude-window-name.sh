@@ -26,7 +26,8 @@ Give a window name of at most 3 lowercase English words joined by dashes.
 - The first word is the project: the product in a ticket key (MERLIN-593 is merlin), else the repo without suffixes (merlin-api and merlin-web are merlin, agx_azure_iac is iac). In a dotfiles folder (.config, home), it is the tool the work is about: claude, tmux, nvim, zsh, ghostty, git.
 - The other words name the work. Keep short identifiers such as phase4, gen1 or pr45; shorten long phrases to their initials (user scoped access is ua). Leave out ticket numbers.
 Examples: merlin-phase4-ua, merlin-pr45-comments, claude-model-effort, tmux-window-boxes, iac-gen1-tunnel." 2>/dev/null)
-  name=$(tr '[:upper:]' '[:lower:]' <<<"$name" | tr -d '[:space:]`"')
+  # Haiku sometimes gives a fourth word: the first three still name the work.
+  name=$(tr '[:upper:]' '[:lower:]' <<<"$name" | tr -d '[:space:]`"' | cut -d- -f1-3)
   [[ $name =~ ^[a-z0-9]+(-[a-z0-9]+){0,2}$ ]] && echo "$name"
 }
 

@@ -169,8 +169,7 @@
     "microsoft-docs@claude-plugins-official": false,
     "diffpane@diffpane": true,
     "chrome-devtools-mcp@claude-plugins-official": true,
-    "cache-keeper@cache-keeper": true,
-    "session-resume@session-resume": false
+    "cache-keeper@cache-keeper": true
   },
   "extraKnownMarketplaces": {
     "dotnet-agent-skills": {
@@ -207,12 +206,6 @@
       "source": {
         "source": "directory",
         "path": "/Users/bartvanraaij/.claude/mods/cache-keeper"
-      }
-    },
-    "session-resume": {
-      "source": {
-        "source": "directory",
-        "path": "/Users/bartvanraaij/.claude/mods/session-resume"
       }
     }
   },

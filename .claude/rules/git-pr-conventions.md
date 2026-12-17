@@ -1,7 +1,7 @@
 # Git, PR and review conventions
 
 ## Commits
-- Only commit or push when I ask. Never auto-commit while brainstorming, planning or implementing.
+- Only commit or push when I ask. Never auto-commit while brainstorming, planning or implementing. Two exceptions have their own rule: the dotfiles repo (`dotfiles-commits.md`) and the planning folders (`superpowers-planning-files.md`).
 - New work while a PR is open: ask "same PR/branch, or a new branch (which ticket)?" before the first commit. Don't assume either way.
 - One-line messages only. No body paragraphs. The one exception is a `Co-Authored-By:` trailer when an AI agent co-authored the commit.
 - Format: `type(TICKET-123): Verb noun phrase`

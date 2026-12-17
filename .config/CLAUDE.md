@@ -17,37 +17,9 @@ dot status --short -- ~/.config/nvim   # alias: git --git-dir=$HOME/.dot/ --work
 
 - `status` hides untracked files; new config files must be added explicitly (`dot ls-files --error-unmatch <path>`).
 - `dot status -sb` shows how far `main` is ahead of GitHub's (`origin/main`, updated by `dot fetch` and `dot push`).
-- Scope `add`/`commit` to the paths you changed; never `commit -a` (it sweeps in all of `$HOME`'s tracked files).
 - `~/.config/ghostty/theme.ghostty` is intentionally untracked (written by `theme`).
 - Generated files have their own commands: `~/.Brewfile` → `brew-store-installed`. Check `zsh/aliases.zsh` before hand-editing generated files.
-
-### When to commit
-
-In this repo Claude commits and pushes without being asked (this replaces "only commit or push when I ask" from the global git rule), one commit per finished piece of work:
-- A piece of work is finished when the user accepts it ("looks great", "nice") or moves on to something else. Commit then, not after each edit.
-- Tweaks made while iterating on it (a color, a size, a bug in what was just built) go into that same commit. Nothing is committed while the user is still trying it out.
-- Run `dot push` right after every `dot commit`.
-- A change to something already committed is a new commit, named after what it changes. Never amend a pushed commit or force-push.
-- Separate pieces of work get separate commits, and the one-app-per-commit rule below still holds.
-- Changes Claude didn't make stay out of the commit; mention them once.
-- After committing, name the commit in one line. Don't ask "commit?".
-
-**Why:** unprompted, a model commits every small edit and the history gets huge; asking for every commit got tedious (2026-11-20). Commits left for the user to push piled up (11 on 2026-12-02); the user wants each one on GitHub right away.
-
-### Commit messages
-
-One-line commit messages only. No body paragraphs; the only extra is the `Co-Authored-By` trailer (after a blank line) on commits Claude wrote, so `dot log --grep='Co-Authored-By: Claude'` tells Claude's changes from the user's own. No conventional-commit `type(scope):` prefix (some older commits use it; don't copy them).
-
-Format: `<app>: verb noun phrase` (like `a9716a7 theme: switch tmux directly instead of via theme hooks`)
-- `<app>` is the part of the workspace that changed: `nvim`, `zsh`, `tmux`, `ghostty`, `fresh`, `theme`, `git`, `diffpane`, `Brewfile`, `claude` (Claude Code config, rules, CLAUDE.md), `workspace-checkup`, ...
-- One app per commit: a change that touches several apps is split into one commit per app. Exception: `theme` for changes that switch colors across apps together.
-- After the colon: lowercase imperative verb, no trailing period.
-- Any imperative verb that fits works (add, fix, remove, allow, configure, rename, extract...). Never gerunds ("adding") or past tense ("added").
-- Name the thing that changed, not the activity: `zsh: fix crash when history file is empty`, not `zsh: fix bug`.
-
-Examples: `nvim: add dark mode toggle to settings`, `zsh: allow case-insensitive tab completion`, `workspace-checkup: extract update steps into own section`.
-
-**Why:** Personal project. Commit bodies never get read back, and `type(scope):` prefixes add noise without value. The app prefix shows at a glance which part of the workspace changed, and verb-first keeps the log scannable.
+- When to commit and the commit message format: `~/.claude/rules/dotfiles-commits.md` (Claude commits here without being asked).
 
 ## How the pieces connect
 

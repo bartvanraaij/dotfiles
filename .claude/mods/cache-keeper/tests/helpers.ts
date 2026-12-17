@@ -22,6 +22,14 @@ export function world(on: any, opts: { now: number; transcript: string; env?: Re
   on('session.info', () => ({ value: { transcriptPath: TRANSCRIPT } }))
   on('session.id', () => ({ value: 's1' }))
   on('ui.log', () => ({ value: undefined }))
+  on('fs.write', ($: any, e: any) => {
+    files.set(e.path, e.text)
+    return { value: undefined }
+  })
+  on('process.run', ($: any, e: any) => {
+    if (e.argv[0] === 'rm') files.delete(e.argv[e.argv.length - 1])
+    return { value: { exitCode: 0, stdout: '', stderr: '' } }
+  })
   on('session.start', ($: any, e: any) => ({ cwd: e.cwd }))
   on('session.end', ($: any, e: any) => ({ sessionId: e.sessionId }))
   on('fs.stat', ($: any, e: any) => {

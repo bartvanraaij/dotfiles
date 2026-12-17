@@ -1,6 +1,7 @@
 import type { Register } from 'claude-code'
 import {
   DROP_REASON,
+  KEEP_WARM_MS,
   PING_AFTER_MS,
   PING_TEXT,
   type SessionState,
@@ -17,15 +18,38 @@ let stopTimer: (() => void) | null = null
 let pingTurn = false
 // /clear and /resume end the conversation without a new session.start: the next prompt or turn reloads.
 let reloadPending = false
+let home = ''
+let sessionId = ''
+
+// The status line (~/.claude/statusline.sh) marks a cache that no ping keeps warm. It reads one file per
+// session: the time in Unix seconds after which no ping goes out, or nothing for a session without pings.
+const keepWarmPath = () => `${home}/.cache/cache-keeper/${sessionId}`
+
+async function saveKeepWarm($: any) {
+  if (!home || !sessionId) return
+  const until = state.ttl === '1h' && state.lastWorkAt !== null ? Math.round((state.lastWorkAt + KEEP_WARM_MS) / 1000) : ''
+  try {
+    await $.fs.write(keepWarmPath(), `${until}\n`)
+  } catch (err) {
+    $.ui.log(`cache-keeper: keep-warm file not written: ${err}`, { to: 'debug' })
+  }
+}
+
+async function removeKeepWarm($: any) {
+  if (!home || !sessionId) return
+  await $.process.run(['rm', '-f', keepWarmPath()]).catch(() => {})
+}
 
 async function reload($: any) {
   reloadPending = false
+  sessionId = await $.session.id()
   try {
     state = await loadState($)
   } catch (err) {
     state = emptyState()
     $.ui.log(`cache-keeper: transcript not read: ${err}`, { to: 'debug' })
   }
+  await saveKeepWarm($)
 }
 
 // A ping turn starts from the pending ping, or from its text after a reload lost the flag.
@@ -64,16 +88,20 @@ export const register: Register = (on) => {
   on('session.start', async ($, e, next) => {
     const result = await next(e)
     state = emptyState()
+    home = (await $.env.get('HOME')) ?? ''
+    sessionId = await $.session.id()
     try {
       state = await loadState($)
     } catch (err) {
       $.ui.log(`cache-keeper: transcript not read: ${err}`, { to: 'debug' })
     }
+    await saveKeepWarm($)
     await startTimer($)
     return result
   })
 
   on('session.end', async ($, e, next) => {
+    await removeKeepWarm($)
     if (e.reason === 'clear' || e.reason === 'resume') {
       state = emptyState()
       reloadPending = true
@@ -108,7 +136,10 @@ export const register: Register = (on) => {
   on('turn.complete', async ($, e, next) => {
     if (!e.agentId) {
       state.busy = false
-      if (!pingTurn) state.lastWorkAt = await $.clock.now()
+      if (!pingTurn) {
+        state.lastWorkAt = await $.clock.now()
+        await saveKeepWarm($)
+      }
     }
     return next(e)
   })

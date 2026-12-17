@@ -121,6 +121,10 @@ The turn it starts is marked as a ping (`turn.start` while a ping is pending), s
 
 A session waiting in a question dialog or a permission prompt has a turn running and gets no ping; its cache goes cold after an hour. This is accepted.
 
+## Keep-warm file
+
+The status line (`~/.claude/statusline.sh`) marks a warm cache that no ping keeps warm. It knows the cache expiry from Claude Code's `prompt_cache` input, but not when pings stop, so cache-keeper writes `~/.cache/cache-keeper/<session id>`: `lastWorkAt + 3h` in Unix seconds, or an empty line when `ttl` is not `1h`. It is written in `session.start`, after a reload and after each real turn, and removed in `session.end`. The status line treats a cache as unkept when the next ping, 5 minutes before expiry, would fall past that time.
+
 ## Tests
 
 `claude plugin test ~/.claude/mods/cache-keeper` runs without a session. Throwaway transcripts in `tests/fixtures/` give the start state. Cases:

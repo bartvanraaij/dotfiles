@@ -1,10 +1,11 @@
 #!/bin/bash
-# Claude Code status line (settings.json "statusLine"): cwd basename | model | ctx remaining.
+# Claude Code status line (settings.json "statusLine"): cwd basename | model | ctx remaining | cache mark.
 # Also records plan usage for the tmux status bar (~/.config/tmux/claude-usage.sh).
 
 input=$(cat)
 sep=$'\x1f' # not tab: read collapses empty tab-separated fields
-IFS="$sep" read -r cwd model remaining five_pct five_reset week_pct week_reset < <(
+IFS="$sep" read -r cwd model remaining five_pct five_reset week_pct week_reset \
+  session observed warm expires recache < <(
   jq -r --arg sep "$sep" '[
     .workspace.current_dir,
     .model.display_name,
@@ -12,7 +13,12 @@ IFS="$sep" read -r cwd model remaining five_pct five_reset week_pct week_reset <
     (.rate_limits.five_hour.used_percentage // ""),
     (.rate_limits.five_hour.resets_at // ""),
     (.rate_limits.seven_day.used_percentage // ""),
-    (.rate_limits.seven_day.resets_at // "")
+    (.rate_limits.seven_day.resets_at // ""),
+    (.session_id // ""),
+    (.prompt_cache.caching_observed // ""),
+    (.prompt_cache.warm // ""),
+    (.prompt_cache.expires_at // ""),
+    (.prompt_cache.recache_tokens_if_cold // "")
   ] | map(tostring) | join($sep)' <<<"$input"
 )
 
@@ -32,6 +38,32 @@ record_usage() {
 record_usage "$HOME/.cache/claude-usage" "$five_pct" "$five_reset"
 record_usage "$HOME/.cache/claude-usage-7d" "$week_pct" "$week_reset"
 
+# Cache mark: a clock when no keep-alive ping reaches the cache before it expires, a snowflake once it is cold.
+# cache-keeper pings 5 minutes before expiry, until the time in its keep-warm file ("Keep-warm file" in
+# ~/.claude/mods/cache-keeper/DESIGN.md). Colors per theme, the same check as the `theme` shell function.
+cache_part=""
+if [ "$observed" = true ]; then
+  if grep -qs github-light-bart "$HOME/.config/ghostty/theme.ghostty"; then
+    yellow=$'\e[38;2;199;143;0m' cyan=$'\e[38;2;0;166;237m'
+  else
+    yellow=$'\e[38;2;210;153;34m' cyan=$'\e[38;2;86;212;221m'
+  fi
+  plain=$'\e[39m'
+  now=$(date +%s)
+  if [ "$warm" = true ] && [ -n "$expires" ] && [ "$expires" -gt "$now" ]; then
+    until=""
+    [ -n "$session" ] && read -r until 2>/dev/null <"$HOME/.cache/cache-keeper/$session"
+    if [ -z "$until" ] || [ $((expires - 300)) -ge "$until" ]; then
+      cache_part=" | ${yellow}󰅐 cold in $(((expires - now + 59) / 60))m${plain}"
+    fi
+  else
+    cache_part=" | ${cyan}󰜗 cold"
+    [ -n "$recache" ] && cache_part+=", $(awk -v n="$recache" 'BEGIN {
+      if (n >= 1e6) printf "%.1fM", n / 1e6; else if (n >= 1000) printf "%dK", n / 1000 + 0.5; else printf "%d", n }') to re-cache"
+    cache_part+=$plain
+  fi
+fi
+
 ctx_part=""
 [ -n "$remaining" ] && ctx_part=" | ctx: ${remaining}% remaining"
-echo "${cwd##*/} | ${model}${ctx_part}"
+echo "${cwd##*/} | ${model}${ctx_part}${cache_part}"

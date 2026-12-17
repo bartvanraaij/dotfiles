@@ -14,7 +14,7 @@
 - Why: commit bodies never get read. The subject carries everything, the type makes the log filterable, and the ticket links the context.
 
 ## PR descriptions
-- The format comes from the repo's AGENTS.md (in merlin-api: §11, with a Changes and a Decisions format; ask which one before writing). A repo without one: title in the commit subject format, one or two opening sentences, then short bold-labelled parts only when there is something to say.
+- The format comes from the repo's AGENTS.md (in merlin-api: §11). Always use its Changes format, without asking; the Decisions format is on hold, also where AGENTS.md says to ask (my decision 2026-12-17: it isn't where I want it yet). A repo without one: title in the commit subject format, one or two opening sentences, then short bold-labelled parts only when there is something to say.
 
 ## Writing voice (PRs, comments, write-ups)
 - No "christmas tree". Use formatting only when it helps the reader: a bold short section header, a table when people compare or scan rows, a list for separate items. No decorative italics, checkboxes, blockquotes or emoji sprinkles (a single emoji for tone is fine).

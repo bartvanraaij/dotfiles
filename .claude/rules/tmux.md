@@ -11,10 +11,12 @@ What my words mean:
 ```sh
 # Pane right of this one (-v: below), in a folder; -d keeps focus here, -l sets its size
 tmux split-window -h -d -t "$TMUX_PANE" -c /abs/dir -l 50%
-# The same with a program; it runs through zsh so it has my PATH, and the pane stays open after it exits
-tmux split-window -h -d -t "$TMUX_PANE" -c /abs/dir "zsh -lc '<command>; exec zsh'"
+# The same with a program; it runs through zsh so it has my PATH, and the pane stays open after it exits.
+# -i gives the program its own process group, so tmux sees it (pane_current_command): a Claude pane gets its
+# state square and window name. With -lc tmux sees zsh.
+tmux split-window -h -d -t "$TMUX_PANE" -c /abs/dir "zsh -lic '<command>; exec zsh'"
 # Claude with a first message
-tmux split-window -h -d -t "$TMUX_PANE" -c /abs/dir "zsh -lc 'claude \"<first message>\"; exec zsh'"
+tmux split-window -h -d -t "$TMUX_PANE" -c /abs/dir "zsh -lic 'claude \"<first message>\"; exec zsh'"
 # New window in this session, named after its folder
 tmux new-window -d -t "$(tmux display -p -t "$TMUX_PANE" '#{session_name}'):" -c /abs/dir -n <name>
 # Where this session runs; the screen of another pane (read-only)

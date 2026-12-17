@@ -10,58 +10,21 @@ import {
   shouldPing,
   warningQuestion,
 } from './model'
-import { type LedgerKind, appendLedger, pruneLedger, removeState, resetLedger, writeState } from './files'
 import { readLastMainRequest } from './transcript'
 
 let state: SessionState = emptyState()
 let stopTimer: (() => void) | null = null
 let pingTurn = false
-let home = ''
-let terminal: string | null = null
-let sessionId = ''
 // /clear and /resume end the conversation without a new session.start: the next prompt or turn reloads.
 let reloadPending = false
 
 async function reload($: any) {
   reloadPending = false
-  sessionId = await $.session.id()
-  resetLedger()
   try {
     state = await loadState($)
   } catch (err) {
     state = emptyState()
     $.ui.log(`cache-keeper: transcript not read: ${err}`, { to: 'debug' })
-  }
-  await save($)
-}
-
-// Writes the state file Herdr reads; only inside Herdr, where the terminal has an address.
-async function save($: any) {
-  if (!terminal || !home) return
-  try {
-    await writeState($, home, terminal, sessionId, state)
-  } catch (err) {
-    $.ui.log(`cache-keeper: state not written: ${err}`, { to: 'debug' })
-  }
-}
-
-async function record($: any, kind: LedgerKind, u: any, now: number) {
-  if (!home) return
-  try {
-    const write1h = u.ephemeral_1h_input_tokens ?? 0
-    await appendLedger($, home, {
-      t: Math.round(now / 1000),
-      session: sessionId,
-      kind,
-      read: u.cache_read_input_tokens ?? 0,
-      write1h,
-      write5m: u.ephemeral_5m_input_tokens ?? Math.max(0, (u.cache_creation_input_tokens ?? 0) - write1h),
-      input: u.input_tokens ?? 0,
-      output: u.output_tokens ?? 0,
-      model: u.model ?? '',
-    })
-  } catch (err) {
-    $.ui.log(`cache-keeper: ledger not written: ${err}`, { to: 'debug' })
   }
 }
 
@@ -77,7 +40,6 @@ async function startTimer($: any) {
   stopTimer = $.clock.every(tick, async () => {
     if (!shouldPing(state, await $.clock.now(), pingAfter)) return
     state.pingPending = true
-    save($)
     $.prompt.submit({ text: PING_TEXT }).catch(() => {
       state.pingPending = false
     })
@@ -85,9 +47,9 @@ async function startTimer($: any) {
 }
 
 // Only prompts the user typed at this terminal are asked about; anything else (another session, a task,
-// a schedule, Remote Control, text pasted by `hc send`) must never be stopped.
+// a schedule, Remote Control) must never be stopped.
 function mayAsk(e: any): boolean {
-  return e.origin?.kind === 'composer' && !e.command && !e.turnId && !e.text.startsWith('<hc from=')
+  return e.origin?.kind === 'composer' && !e.command && !e.turnId
 }
 
 async function loadState($: any): Promise<SessionState> {
@@ -102,21 +64,11 @@ export const register: Register = (on) => {
   on('session.start', async ($, e, next) => {
     const result = await next(e)
     state = emptyState()
-    resetLedger()
-    home = (await $.env.get('HOME')) ?? ''
-    terminal = (await $.env.get('HC_TERMINAL_ID')) || null
-    sessionId = await $.session.id()
     try {
       state = await loadState($)
     } catch (err) {
       $.ui.log(`cache-keeper: transcript not read: ${err}`, { to: 'debug' })
     }
-    try {
-      if (home) await pruneLedger($, home, await $.clock.now())
-    } catch (err) {
-      $.ui.log(`cache-keeper: ledger not pruned: ${err}`, { to: 'debug' })
-    }
-    await save($)
     await startTimer($)
     return result
   })
@@ -125,8 +77,6 @@ export const register: Register = (on) => {
     if (e.reason === 'clear' || e.reason === 'resume') {
       state = emptyState()
       reloadPending = true
-    } else if (terminal && home) {
-      await removeState($, home, terminal).catch(() => {})
     }
     return next(e)
   })
@@ -135,11 +85,9 @@ export const register: Register = (on) => {
     if (!e.agentId) {
       if (reloadPending) await reload($)
       pingTurn = isPingTurn(e)
-      state.lastTurnPing = pingTurn
       state.pingPending = false
       state.busy = true
       if (!pingTurn) state.lastWorkAt = await $.clock.now()
-      await save($)
     }
     return next(e)
   })
@@ -148,16 +96,11 @@ export const register: Register = (on) => {
     const result = yield* next(e)
     const u = result?.usage
     if (!u) return result
-    const now = await $.clock.now()
-    if (e.agentId) {
-      await record($, 'subagent', u, now)
-    } else {
-      await record($, pingTurn ? 'ping' : isCold(state, now) ? 'cold' : 'normal', u, now)
-      state.lastRequestAt = now
+    if (!e.agentId) {
+      state.lastRequestAt = await $.clock.now()
       state.context = contextOf(u)
       if ((u.ephemeral_1h_input_tokens ?? 0) > 0) state.ttl = '1h'
       else if ((u.ephemeral_5m_input_tokens ?? 0) > 0) state.ttl = '5m'
-      await save($)
     }
     return result
   })
@@ -165,9 +108,7 @@ export const register: Register = (on) => {
   on('turn.complete', async ($, e, next) => {
     if (!e.agentId) {
       state.busy = false
-      state.lastTurnPing = pingTurn
       if (!pingTurn) state.lastWorkAt = await $.clock.now()
-      await save($)
     }
     return next(e)
   })

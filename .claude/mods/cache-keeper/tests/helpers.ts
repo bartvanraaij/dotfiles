@@ -1,4 +1,4 @@
-// The world beneath cache-keeper in tests: a clock, an environment, a transcript, a filesystem in memory and the user.
+// The world beneath cache-keeper in tests: a clock, an environment, a transcript file in memory and the user.
 import { mock } from 'claude-code/testing'
 
 export const TRANSCRIPT = '/home/u/.claude/projects/p/s1.jsonl'
@@ -10,7 +10,6 @@ export type World = {
   asked: string[]
   answer: { next: string | Error }
   submitted: { text: string; origin: string }[]
-  removed: string[]
   usage: Record<string, unknown> | null
 }
 
@@ -18,7 +17,7 @@ export function world(on: any, opts: { now: number; transcript: string; env?: Re
   const clock = mock.clock(on, { now: opts.now })
   mock.env(on, { HOME, ...(opts.env ?? {}) })
   const files = new Map<string, string>([[TRANSCRIPT, opts.transcript]])
-  const w: World = { clock, files, asked: [], answer: { next: 'Send anyway' }, submitted: [], removed: [], usage: null }
+  const w: World = { clock, files, asked: [], answer: { next: 'Send anyway' }, submitted: [], usage: null }
 
   on('session.info', () => ({ value: { transcriptPath: TRANSCRIPT } }))
   on('session.id', () => ({ value: 's1' }))
@@ -35,25 +34,6 @@ export function world(on: any, opts: { now: number; transcript: string; env?: Re
     if (text === undefined) throw new Error(`ENOENT ${e.path}`)
     const offset = e.offset ?? 0
     return { value: text.slice(offset, e.length === undefined ? undefined : offset + e.length) }
-  })
-  on('fs.exists', ($: any, e: any) => ({ value: files.has(e.path) || [...files.keys()].some((p) => p.startsWith(e.path + '/')) }))
-  on('fs.write', ($: any, e: any) => {
-    files.set(e.path, e.text)
-    return { value: undefined }
-  })
-  on('fs.list', ($: any, e: any) => {
-    const prefix = e.path.endsWith('/') ? e.path : e.path + '/'
-    const names = new Set<string>()
-    for (const p of files.keys()) if (p.startsWith(prefix)) names.add(p.slice(prefix.length).split('/')[0] ?? '')
-    return { value: [...names].map((name) => ({ name, kind: files.has(prefix + name) ? 'file' : 'dir', size: 0, mtimeMs: 0, isLink: false })) }
-  })
-  on('process.run', ($: any, e: any) => {
-    if (e.argv[0] === 'rm') {
-      const target = e.argv[e.argv.length - 1]
-      w.removed.push(target)
-      for (const p of [...files.keys()]) if (p === target || p.startsWith(target + '/')) files.delete(p)
-    }
-    return { value: { exitCode: 0, stdout: '', stderr: '' } }
   })
   on('tool.call', { tool: 'AskUserQuestion' }, ($: any, e: any) => {
     w.asked.push(e.questions[0].question)

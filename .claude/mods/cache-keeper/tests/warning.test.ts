@@ -75,13 +75,6 @@ test('other origins pass when cold', async ($, on) => {
   expect(w.asked.length).toBe(0)
 })
 
-test('hc send text passes when cold', async ($, on) => {
-  const w = world(on, { now: T0 + 130 * MIN, transcript: fixtures.oneHour })
-  await start($)
-  expect(passed(await typed($, '<hc from="t1w">hello</hc>'))).toBe(true)
-  expect(w.asked.length).toBe(0)
-})
-
 test('resumed cold session asks', async ($, on) => {
   const w = world(on, { now: T0 + 5 * 60 * MIN, transcript: fixtures.oneHour })
   w.answer.next = 'Cancel'

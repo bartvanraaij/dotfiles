@@ -8,7 +8,6 @@ export type SessionState = {
   context: number
   lastRequestAt: number | null
   lastWorkAt: number | null
-  lastTurnPing: boolean
   busy: boolean
   pingPending: boolean
 }
@@ -22,15 +21,14 @@ export const PING_TEXT =
   'Keep-alive ping from cache-keeper to keep the prompt cache warm. Reply with only: ok. Do not run tools or continue other work.'
 export const DROP_REASON = 'Not sent: the prompt cache is cold. Your prompt is still in the input box.'
 
-// Price of each token kind relative to base input (Opus 5.5, Sonnet 5.5).
-const FACTOR = { read: 0.05, write1h: 2, write5m: 1.25, input: 1, output: 5 }
+// Price of a cache write relative to base input (Opus 5.5, Sonnet 5.5).
+const FACTOR = { write1h: 2, write5m: 1.25 }
 
 export const emptyState = (): SessionState => ({
   ttl: null,
   context: 0,
   lastRequestAt: null,
   lastWorkAt: null,
-  lastTurnPing: false,
   busy: false,
   pingPending: false,
 })
@@ -51,11 +49,6 @@ export function shouldPing(s: SessionState, now: number, pingAfter = PING_AFTER_
 export type Usage = { input_tokens: number; cache_read_input_tokens: number; cache_creation_input_tokens: number }
 
 export const contextOf = (u: Usage): number => u.input_tokens + u.cache_read_input_tokens + u.cache_creation_input_tokens
-
-export type Tokens = { read: number; write1h: number; write5m: number; input: number; output: number }
-
-export const equivalents = (t: Tokens): number =>
-  t.read * FACTOR.read + t.write1h * FACTOR.write1h + t.write5m * FACTOR.write5m + t.input * FACTOR.input + t.output * FACTOR.output
 
 export function durationText(ms: number): string {
   const minutes = Math.max(0, Math.floor(ms / 60_000))

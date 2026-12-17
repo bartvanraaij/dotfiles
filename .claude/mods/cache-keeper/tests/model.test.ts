@@ -3,7 +3,6 @@ import {
   type SessionState,
   contextOf,
   durationText,
-  equivalents,
   isCold,
   lastMainRequest,
   shouldPing,
@@ -18,7 +17,6 @@ const state = (over: Partial<SessionState> = {}): SessionState => ({
   context: 452_000,
   lastRequestAt: T0,
   lastWorkAt: T0,
-  lastTurnPing: false,
   busy: false,
   pingPending: false,
   ...over,
@@ -44,14 +42,6 @@ test('shouldPing stops 3 hours after the last real work', () => {
   const s = state({ lastWorkAt: T0, lastRequestAt: T0 + 120 * MIN })
   expect(shouldPing(s, T0 + 175 * MIN)).toBe(true)
   expect(shouldPing(state({ lastWorkAt: T0, lastRequestAt: T0 + 130 * MIN }), T0 + 185 * MIN)).toBe(false)
-})
-
-test('equivalents use the cache price factors', () => {
-  const zero = { read: 0, write1h: 0, write5m: 0, input: 0, output: 0 }
-  expect(equivalents({ ...zero, read: 450_000 })).toBe(22_500)
-  expect(equivalents({ ...zero, write1h: 450_000 })).toBe(900_000)
-  expect(equivalents({ ...zero, write5m: 100_000 })).toBe(125_000)
-  expect(equivalents({ ...zero, output: 100 })).toBe(500)
 })
 
 test('contextOf adds input, cache read and cache write', () => {

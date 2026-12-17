@@ -243,6 +243,10 @@
   "promptSuggestionEnabled": false,
   "askUserQuestionTimeout": "never",
   "tui": "fullscreen",
+  "voice": {
+    "enabled": true,
+    "mode": "hold"
+  },
   "timeFormat": "24-hour",
   "theme": "auto",
   "editorMode": "normal",
@@ -251,5 +255,6 @@
   "switchModelsOnFlag": true,
   "fileCheckpointingEnabled": false,
   "inputNeededNotifEnabled": true,
-  "agentPushNotifEnabled": true
+  "agentPushNotifEnabled": true,
+  "voiceEnabled": true
 }

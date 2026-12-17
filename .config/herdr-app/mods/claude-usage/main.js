@@ -69,6 +69,7 @@ export default class ClaudeUsage extends View {
   init(_props, cx) {
     this.limits = {}; this.context = {}; this.cache = {}; this.totals = null; this.totalsAt = 0; this.sessions = {}; this.shownKey = "";
     this.button = Boolean(props()?.button);
+    this.sidebar = Boolean(props()?.sidebar);
     if (checking()) return;
     if (this.button) this.registerPanel();
     this.refresh(cx);
@@ -84,7 +85,7 @@ export default class ClaudeUsage extends View {
         const limits = {}, context = {}, cache = {};
         let sessions = {}, totals = this.totals;
         for (const name of Object.keys(LIMITS)) limits[name] = await readLimit(name);
-        if (!this.button) {
+        if (!this.button && !this.sidebar) {
           for (const a of agents().filter(isClaude)) {
             context[a.address] = await readContext(a.address);
             cache[a.address] = await readCacheState(a.address);
@@ -113,8 +114,9 @@ export default class ClaudeUsage extends View {
   }
 
   // `pace` marks how far the window is in time: usage left of it is under pace.
-  bar(id, pct, color, t, pace) {
-    return div().id(id).relative().w_full().h(6).rounded(3).bg(t.raised)
+  // `track` is the empty part's color: on the sidebar's chrome background the panel's `raised` doesn't show.
+  bar(id, pct, color, t, pace, track = t.raised) {
+    return div().id(id).relative().w_full().h(6).rounded(3).bg(track)
       .child(div().absolute().top(0).left(0).h_full().rounded(3).bg(color).w(`${Math.min(100, Math.max(0, pct))}%`))
       .when(pace !== undefined, (el) => el.child(div().absolute().top(-2).h(10).w(2).rounded(1).bg(t.muted).left(`${pace}%`)));
   }
@@ -251,9 +253,38 @@ export default class ClaudeUsage extends View {
           .child(div().text_size(11).text_color(logo).child(untilText(five.reset)))));
   }
 
+  // The limits under the sidebar lists, for when the usage panel is closed. Same columns as the panel's rows,
+  // narrower to fit the sidebar; on the rail only the percentages, stacked. A click opens the usage panel.
+  renderSidebar(t) {
+    const SHORT = { five: "5h", week: "7d" };
+    const rail = (find(layout(), "sidebar")?.size?.px ?? Infinity) < 160;
+    const line = (name) => {
+      const spec = LIMITS[name], data = this.limits[name];
+      const lvl = data ? level(data.pct, spec) : null;
+      const color = data ? levelColor(lvl, t) : t.dim, text = data ? levelText(lvl, t, settings().dark) : t.dim;
+      const pct = data ? `${data.pct}%` : "–";
+      const elapsed = data ? Math.max(0, Math.min(100, 100 * (1 - (data.reset - Date.now() / 1000) / spec.seconds))) : undefined;
+      const tip = data ? `${spec.title}: ${pct} · Resets ${resetText(data.reset)}` : `${spec.title}: no data`;
+      if (rail) return div().id(`side-${name}`).h(20).flex_none().text_size(11.5).font_semibold().text_color(text).tooltip(tip).child(pct);
+      return h_flex().id(`side-${name}`).h(24).flex_none().gap(6).items_center().tooltip(tip)
+        .child(div().w(28).flex_none().truncate().text_color(t.muted).child(SHORT[name]))
+        .child(div().flex_1().min_w(0).child(this.bar(`side-${name}-bar`, data?.pct ?? 0, color, t, elapsed, t.border)))
+        .child(div().w(30).flex_none().text_right().font_semibold().text_color(text).child(pct))
+        .child(div().w(40).flex_none().text_right().text_size(11).text_color(t.muted).child(data ? untilText(data.reset) : ""));
+    };
+    const open = () => { run("layout.select", { stack: "panel-body", child: "usage" }); run("layout.show", { id: "panel" }); };
+    return v_flex().id("claude-limits").size_full().bg(t.chrome).border_t(1).border_color(t.border).text_size(12.5)
+      .cursor_pointer().on_click(open)
+      .when(rail, (el) => el.items_center().justify_center().gap(2))
+      .when(!rail, (el) => el.pl(16).pr(12).pb(8)
+        .child(h_flex().h(31).flex_none().items_center().text_size(11.5).text_color(t.dim).child("Limits")))
+      .child(line("five")).child(line("week"));
+  }
+
   render() {
     const t = theme();
     if (this.button) return this.renderButton(t);
+    if (this.sidebar) return this.renderSidebar(t);
     const claudes = agents().filter(isClaude);
     return v_flex().id("claude-usage").size_full().min_h(0).rounded(10).overflow_hidden().bg(t.background)
       .border_1().border_color(t.border).text_color(t.foreground).text_size(13)

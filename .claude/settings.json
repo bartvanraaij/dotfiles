@@ -125,6 +125,17 @@
         ]
       }
     ],
+    "SessionStart": [
+      {
+        "matcher": "clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.config/tmux/claude-window-name.sh clear"
+          }
+        ]
+      }
+    ],
     "SessionEnd": [
       {
         "hooks": [

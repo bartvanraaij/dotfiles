@@ -1,12 +1,36 @@
 #!/usr/bin/env bash
 # Names a tmux window after the Claude session in it: Haiku shortens the session title that Claude Code
-# puts in the pane title to 1-3 words in kebab-case (gen1-cloudflare-tunnel).
+# puts in the pane title to 1-3 words in kebab-case, project first (merlin-phase4-ua).
 #   claude-window-name.sh <pane id>   pane-title-changed hook in tmux.conf, for a Claude pane in a window
 #                                      that still has automatic-rename on (a window you named keeps its name)
 #   claude-window-name.sh clear       SessionStart hook on /clear (~/.claude/settings.json): a window that
 #                                      still has its automatic name gets a new one from the next title
+#   claude-window-name.sh suggest "<title>" <dir>   prints the name Haiku gives, to try the prompt
 # Window options: @claude-naming while Haiku runs, @claude-auto-name the name it gave,
 # @claude-name-src the title it last handled (a title is tried once, so a failure doesn't repeat).
+
+# The window name for a session title and the folder Claude runs in, or nothing.
+# Without settings, hooks, tools or MCP servers, and outside tmux: this call is no Claude session of its own.
+suggest() {
+  local title=$1 dir=$2 repo branch name
+  # Worktrees live in ~/Dev/<repo>/<slug>: the repo is the folder under ~/Dev.
+  case $dir in "$HOME"/Dev/*) repo=${dir#"$HOME"/Dev/}; repo=${repo%%/*} ;; *) repo=$(basename "$dir") ;; esac
+  branch=$(git -C "$dir" branch --show-current 2>/dev/null)
+  name=$(cd "${TMPDIR:-/tmp}" && env -u TMUX -u TMUX_PANE timeout 30 claude -p --model haiku \
+    --setting-sources "" --strict-mcp-config --tools "" --disable-slash-commands --no-session-persistence \
+    --system-prompt 'You name tmux windows after the work in a Claude Code session. Reply with the name only.' \
+    "Session title: \"$title\"
+Folder: ${dir/#$HOME/\~} (repo: $repo${branch:+, branch: $branch})
+
+Give a window name of at most 3 lowercase English words joined by dashes.
+- The first word is the project: the product in a ticket key (MERLIN-593 is merlin), else the repo without suffixes (merlin-api and merlin-web are merlin, agx_azure_iac is azure). In a dotfiles folder (.config, home), it is the tool the work is about: claude, tmux, nvim, zsh, ghostty, git.
+- The other words name the work. Keep short identifiers such as phase4, gen1 or pr45; shorten long phrases to their initials (user scoped access is ua). Leave out ticket numbers.
+Examples: merlin-phase4-ua, merlin-pr45-comments, claude-model-effort, tmux-window-boxes, azure-gen1-tunnel." 2>/dev/null)
+  name=$(tr '[:upper:]' '[:lower:]' <<<"$name" | tr -d '[:space:]`"')
+  [[ $name =~ ^[a-z0-9]+(-[a-z0-9]+){0,2}$ ]] && echo "$name"
+}
+
+if [ "$1" = suggest ]; then suggest "$2" "$3"; exit; fi
 
 if [ "$1" = clear ]; then
   [ -n "$TMUX_PANE" ] || exit 0
@@ -33,14 +57,8 @@ case $lower in "claude" | "claude code" | *@*) exit 0 ;; esac
 [ "$title" != "$(tmux show -wqv -t "$w" @claude-name-src)" ] || exit 0
 tmux set -w -t "$w" @claude-name-src "$title"
 
-# Without settings, hooks, tools or MCP servers, and outside tmux: this call is no Claude session of its own.
-name=$(cd "${TMPDIR:-/tmp}" && env -u TMUX -u TMUX_PANE timeout 30 claude -p --model haiku \
-  --setting-sources "" --strict-mcp-config --tools "" --disable-slash-commands --no-session-persistence \
-  --system-prompt 'You name tmux windows after the work in a Claude Code session. Reply with the name only.' \
-  "Session title: \"$title\"
-Give a window name of 1 to 3 lowercase English words joined by dashes. Keep short identifiers such as gen1 or phase5; leave out ticket keys such as MERLIN-593. Examples: gen1-cloudflare-tunnel, customer-scope, usa-phase5-admin, tmux-boxes." 2>/dev/null)
-name=$(tr '[:upper:]' '[:lower:]' <<<"$name" | tr -d '[:space:]`"')
-[[ $name =~ ^[a-z0-9]+(-[a-z0-9]+){0,2}$ ]] || exit 0
+name=$(suggest "$title" "$(tmux display -p -t "$pane" '#{pane_current_path}')")
+[ -n "$name" ] || exit 0
 
 # Named by hand in the meantime: that name stays.
 [ "$(tmux display -p -t "$w" '#{automatic-rename}')" = 1 ] || exit 0

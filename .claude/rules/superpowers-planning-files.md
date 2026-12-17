@@ -8,6 +8,7 @@ Specs, plans, briefs and roadmaps (`docs/superpowers/`) are gitignored working f
 - `docs/superpowers` (without trailing slash, so the symlink matches) goes in `.git/info/exclude`: local, shared by all worktrees, no tracked change.
 - Sessions commit there themselves, without asking, whenever they write or update a planning file (one-line subject). Code repositories follow `git-pr-conventions.md`.
 - Briefs and plans refer to `docs/superpowers/...`, never to an absolute path in one checkout.
+- Only work that leads to code in that repo. Estimates, analyses and pages for management go in `~/Dev/notes` (`notes-folder.md`).
 
 ## Setting it up
 

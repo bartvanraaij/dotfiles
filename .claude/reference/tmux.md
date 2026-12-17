@@ -30,6 +30,15 @@ tmux kill-pane -t %12                    # only panes you created
 tmux select-pane -t %12 -T "<title>"     # pane title; programs that set their own title overwrite it
 ```
 
+### A file to read in a pane (tested 2026-12-17)
+
+Render it the way `show-popup.sh` does: glow into moor, which scrolls with the trackpad and the mouse wheel. `glow -p` pages through less, which does not.
+
+```sh
+tmux split-window -h -d -P -F '#{pane_id}' -t "$TMUX_PANE" -c /abs/dir -l 50% \
+  "zsh -lic '~/.claude/popups/show-popup.sh __render path/to/file.md md 0; exec zsh'"   # lang: md, json, sh, ...; 0 keeps the file
+```
+
 ## Windows and sessions (tested 2026-12-16)
 
 `renumber-windows` is on in my config, so window numbers shift when one closes: target windows by id (`@5`) or name when it matters.

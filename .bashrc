@@ -13,3 +13,5 @@ source "$HOME/.config/zsh/theme.zsh"
 # mise shims pick each project's tool versions on every command. `mise activate`
 # switches versions from a prompt hook, which never runs for one-off commands.
 eval "$(/opt/homebrew/bin/mise activate bash --shims)"
+
+. "$HOME/.config/laravel-cli/env.sh"

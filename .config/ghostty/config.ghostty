@@ -1,7 +1,7 @@
 # Font
 font-family = "BlexMono Nerd Font"
 font-style = Regular
-font-style-bold = Medium
+font-style-bold = SemiBold
 font-style-italic = Italic
 font-size = 13.5
 # Thickening and blending match Zed's text rendering. theme.ghostty sets font-thicken-strength

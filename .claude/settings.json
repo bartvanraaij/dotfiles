@@ -41,6 +41,7 @@
     ],
     "defaultMode": "auto"
   },
+  "model": "opus",
   "hooks": {
     "UserPromptSubmit": [
       {
@@ -221,6 +222,7 @@
       "autoCompactWindow": "auto"
     },
     "claude-fable-5-2": {
+      "effortLevel": "high",
       "autoCompactWindow": "auto"
     },
     "claude-haiku-5-5": {

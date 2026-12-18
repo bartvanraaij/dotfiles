@@ -52,7 +52,7 @@ Any new tool config: support both modes, preferably by following the terminal; h
      awk -v last="$(cat ~/.claude/skills/workspace-checkup/claude-code-reviewed)" '$0 == "## " last {exit} /^## /{v=$2} tolower($0) ~ /status ?line/ {print v": "$0}' <scratch>/CHANGELOG.md
      ```
      Report them as a table (version, change, matters for `statusline.sh`?). Matters = new input fields worth showing, or changes to the fields the script reads (`workspace.current_dir`, `model.display_name`, `context_window`, `rate_limits.five_hour`, `rate_limits.seven_day`). Then write the current `claude --version` number into `claude-code-reviewed`.
-5. **Check health.** Neovim checks below; `zsh -ic exit`; `tmux source-file` (a `duplicate session: main` message is expected and harmless); theme consistency against the color section.
+5. **Check health.** Neovim checks below; `zsh -ic exit`; `tmux source-file` (a `duplicate session: bart` message is expected and harmless); theme consistency against the color section.
 6. **Fix** as a numbered proposal; apply after the user picks. Match each file's style.
 7. **User test.** Hand over for interactive checks (UI can't be verified headless). Keep own testing short: load/syntax checks, not long harnesses.
 8. **Commit** via dotfiles, then `dot show --stat HEAD` to confirm new files got in.

@@ -44,11 +44,11 @@ tmux split-window -h -d -P -F '#{pane_id}' -t "$TMUX_PANE" -c /abs/dir -l 50% \
 `renumber-windows` is on in my config, so window numbers shift when one closes: target windows by id (`@5`) or name when it matters.
 
 ```sh
-tmux new-window -d -P -F '#{window_id}' -t main: -c /abs/dir -n <name>
+tmux new-window -d -P -F '#{window_id}' -t bart: -c /abs/dir -n <name>
 tmux rename-window -t @5 <name>
-tmux move-window -s @5 -t main:3
-tmux swap-window -s main:2 -t main:3
-tmux list-windows -t main -F '#{window_id} #{window_index}:#{window_name} #{window_panes} panes'
+tmux move-window -s @5 -t bart:3
+tmux swap-window -s bart:2 -t bart:3
+tmux list-windows -t bart -F '#{window_id} #{window_index}:#{window_name} #{window_panes} panes'
 tmux list-panes -a -F '#{session_name}:#{window_index}.#{pane_index} #{pane_id} #{pane_current_command} #{pane_current_path}'
 ```
 

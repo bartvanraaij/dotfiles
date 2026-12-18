@@ -23,7 +23,7 @@ dot status --short -- ~/.config/nvim   # alias: git --git-dir=$HOME/.dot/ --work
 
 ## How the pieces connect
 
-**Ghostty → tmux sessions.** `ghostty/config.ghostty` `command` starts every window in tmux: the first attaches/creates session `main` (`new-session -A`), each further window gets its own session grouped with `main` (`main-1`, …, `destroy-unattached`). `tmux/tmux.conf` also runs `new-session -s main` whenever the server starts, so anything that creates `main` must tolerate it already existing.
+**Ghostty → tmux sessions.** `ghostty/config.ghostty` `command` starts every window in tmux: the first attaches/creates session `bart` (`new-session -A`), each further window gets its own session grouped with `bart` (`bart-1`, …, `destroy-unattached`). `tmux/tmux.conf` also runs `new-session -s bart` whenever the server starts, so anything that creates `bart` must tolerate it already existing.
 
 **Light/dark theme.** One switch drives everything: the `theme dark|light|toggle` zsh function (`zsh/theme.zsh`) writes `ghostty/theme.ghostty` and sources `tmux/theme-<mode>.conf`. On load, `tmux.conf` picks its theme by grepping `theme.ghostty`. Neovim follows the terminal background via OSC 11 (`nvim/lua/config/theme.lua`); Claude Code, delta, bat, fzf, lazygit, starship and eza follow the terminal by themselves. New tool configs must work in both modes, preferably by following the terminal.
 
@@ -46,7 +46,7 @@ dot status --short -- ~/.config/nvim   # alias: git --git-dir=$HOME/.dot/ --work
 ## Reload / verify
 
 ```sh
-tmux source-file ~/.config/tmux/tmux.conf      # "duplicate session: main" here is expected
+tmux source-file ~/.config/tmux/tmux.conf      # "duplicate session: bart" here is expected
 zsh -ic exit                                   # shows zsh config errors
 bash -lc 'type dot'                            # ~/.bashrc loads (Claude's shell): a function, not Graphviz
 nvim --headless "+Lazy! sync" +qa              # update nvim plugins

@@ -24,7 +24,7 @@ x = 0
 y = 4
 
 [terminal.shell]
-args = ["-l", "-c", 'tmux new-session -t main\; new-window']
+args = ["-l", "-c", 'tmux new-session -t bart\; new-window']
 program = "/bin/zsh"
 
 [window]

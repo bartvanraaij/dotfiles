@@ -13,9 +13,9 @@ alpha-blending = native
 adjust-cell-height = 20%
 
 # Shell
-# First window creates session "main"; each further window gets its own session grouped
+# First window creates session "bart"; each further window gets its own session grouped
 # with it (same windows, independent navigation), cleaned up when that Ghostty window closes.
-command = /bin/zsh -l -c 'if tmux has-session -t main 2>/dev/null; then exec tmux new-session -t main \; set-option destroy-unattached on \; new-window; else exec tmux new-session -A -s main; fi'
+command = /bin/zsh -l -c 'if tmux has-session -t bart 2>/dev/null; then exec tmux new-session -t bart \; set-option destroy-unattached on \; new-window; else exec tmux new-session -A -s bart; fi'
 
 # Window
 macos-option-as-alt = true

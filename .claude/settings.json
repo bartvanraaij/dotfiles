@@ -73,6 +73,15 @@
             "command": "~/.config/tmux/claude-state.sh working"
           }
         ]
+      },
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/scripts/dot-untracked.sh"
+          }
+        ]
       }
     ],
     "PermissionRequest": [

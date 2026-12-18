@@ -12,7 +12,7 @@ The user's terminal workspace is hand-built and lives in a dotfiles bare repo. K
 | Part | Config (all tracked in dotfiles) | Update | Verify / reload |
 |---|---|---|---|
 | Ghostty | `~/.config/ghostty/config.ghostty`, `themes/` | `brew upgrade --cask ghostty` | Cmd+Shift+, in Ghostty |
-| tmux | `~/.config/tmux/tmux.conf`; plugins in `~/.config/tmux/plugins/` (tpm, tmux-sensible, vim-tmux-navigator, better-mouse-mode), each its own git clone | `git -C <plugin> pull` or tpm `prefix + U` | `tmux source-file ~/.config/tmux/tmux.conf` |
+| tmux | `~/.config/tmux/tmux.conf`; plugins in `~/.config/tmux/plugins/` (tpm, tmux-sensible, vim-tmux-navigator, better-mouse-mode), each its own git clone; only tpm is in the dotfiles repo (submodule), `tmux.conf` installs missing plugins at startup | `git -C <plugin> pull` or tpm `prefix + U` | `tmux source-file ~/.config/tmux/tmux.conf` |
 | zsh | `~/.zshrc`, `~/.zprofile`, `~/.config/zsh/{aliases,config,load,paths}.zsh` | brew (starship etc.) | `zsh -ic exit` shows errors |
 | bash (Claude's shell) | `~/.bashrc` (`dot`, `theme`, mise shims), `~/.bash_profile`; `CLAUDE_CODE_SHELL` in `~/.claude/settings.json` | brew (bash) | `bash -lc 'type dot'` prints the function, not Graphviz's `/opt/homebrew/bin/dot` |
 | Prompt etc. | `~/.config/starship.toml`, `lazygit/`, `fastfetch/`, `gh/` | brew | run the tool |
@@ -42,7 +42,7 @@ Any new tool config: support both modes, preferably by following the terminal; h
 2. **Inventory drift.**
    - `brew outdated`; `brew bundle check --global` (listed but not installed).
    - Sync `~/.Brewfile` with what's installed using the user's alias `brew-store-installed` (= `brew bundle dump --global --force`), never by hand-editing. Then compare package sets old vs new (strip `# description` comments and `, trusted: true`) and show the user what was added/removed before committing.
-   - Plugin clones: `.gitmodules` lists tpm and tmux-sensible, but in this bare-repo setup `dot submodule status` shows them as `-` (uninitialized); it says nothing about freshness. Check each clone in `~/.config/tmux/plugins/` instead: `git -C <dir> fetch -q && git -C <dir> rev-list --count HEAD..@{u}`. After pulling tpm or tmux-sensible, `dot add` the dir to record the new commit. Old upstream dates (tmux-sensible 2022, better-mouse-mode 2017) are inactive upstreams, not drift.
+   - Plugin clones: `.gitmodules` lists only tpm, and in this bare-repo setup `dot submodule status` shows it as `-` (uninitialized); it says nothing about freshness. Check each clone in `~/.config/tmux/plugins/` instead: `git -C <dir> fetch -q && git -C <dir> rev-list --count HEAD..@{u}`. After pulling tpm, `dot add` its dir to record the new commit; the other plugins are excluded from the repo. Old upstream dates (tmux-sensible 2022, better-mouse-mode 2017) are inactive upstreams, not drift.
    - Untracked config under `~/.config/*` and `~/.claude/{rules,skills}`.
 3. **Update** (ask first for anything beyond nvim plugins): brew upgrades, `rustup update`, `dotnet tool update -g csharpier` and roslyn-language-server (see Neovim), tmux plugin clones, nvim plugins.
 4. **Explain what changed.** For each updated nvim plugin: `git -C ~/.local/share/nvim/lazy/<p> log --oneline <old>..<new>`, flag `breaking|deprecat|remove|rename|!:`, and grep the user's config for affected APIs. For brew: release notes of tools whose config we own (Neovim minor bump → read `:help news`).

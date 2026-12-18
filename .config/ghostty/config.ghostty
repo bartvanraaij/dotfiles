@@ -1,13 +1,14 @@
 # Font
 font-family = "BlexMono Nerd Font"
-font-style = Light
-font-thicken = true
-font-style-bold = Light
-font-style-italic = "Light Italic"
+font-style = Regular
+font-style-bold = Medium
+font-style-italic = Italic
 font-size = 13.5
+# Linear blending with correction keeps text weight equal in dark and light themes.
+alpha-blending = linear-corrected
 # Alternative: "0xProto Nerd Font" (installed). It looks best with font-size 13,
 # font-thicken false, and Regular / Regular / Italic as the styles, since it has no Light weight.
-adjust-cell-height = 4
+adjust-cell-height = 20%
 
 # Shell
 # First window creates session "main"; each further window gets its own session grouped

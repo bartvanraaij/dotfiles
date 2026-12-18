@@ -22,10 +22,12 @@ theme() {
     *) echo "usage: theme [dark|light|toggle]" >&2; return 1 ;;
   esac
 
+  # Thicken strength follows Zed's formula for each theme's text color: dark text #24292f
+  # gets 64, light text #e6edf3 gets the maximum 255 (Ghostty's default).
   if [[ "$mode" == "light" ]]; then
-    echo "theme = github-light-bart" >"$file"
+    printf '%s\n' "theme = github-light-bart" "font-thicken-strength = 64" >"$file"
   else
-    echo "theme = GitHub Dark Default" >"$file"
+    printf '%s\n' "theme = GitHub Dark Default" "font-thicken-strength = 255" >"$file"
   fi
   # tmux can't see Ghostty config reloads, so switch its colors directly (all sessions)
   tmux source-file "$HOME/.config/tmux/theme-$mode.conf" 2>/dev/null

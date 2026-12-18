@@ -10,15 +10,15 @@
 client=$1
 
 # Bar green, yellow from 70%, red from 90% (Primer colors, with a clean amber for yellow in light mode). A
-# line marks how far the window is: orange on the track, and on the bar the text or background color,
-# whichever stands out more against the fill.
+# neutral line marks how far the window is: the text color on the track, and on the bar the text or
+# background color, whichever stands out more against the fill.
 # Background, text and border as the popups in theme-*.conf.
 f=$HOME/.config/ghostty/theme.ghostty theme=""
 [[ -f $f ]] && theme=$(<"$f")
 if [[ $theme == *github-light-bart* ]]; then
-  bg=ffffff text=1f2328 border=8c959f muted=656d76 orange=c15f3c green=1a7f37 yellow=f59e0b red=cf222e
+  bg=ffffff text=1f2328 border=8c959f muted=656d76 green=1a7f37 yellow=f59e0b red=cf222e
 else
-  bg=0d1117 text=e6edf3 border=30363d muted=7d8590 orange=d97757 green=3fb950 yellow=d29922 red=f85149
+  bg=0d1117 text=e6edf3 border=30363d muted=7d8590 green=3fb950 yellow=d29922 red=f85149
 fi
 width=40
 partial=(▏ ▎ ▍ ▌ ▋ ▊ ▉)
@@ -86,7 +86,7 @@ block() {
   line=""
   for ((i = 0; i < width; i++)); do
     if ((i == marker)); then
-      ((i * 8 + 8 <= eighths)) && line+="#[bg=#$fill fg=#$on_fill]│" || line+="#[bg=#$track fg=#$orange]│"
+      ((i * 8 + 8 <= eighths)) && line+="#[bg=#$fill fg=#$on_fill]│" || line+="#[bg=#$track fg=#$text]│"
     elif ((i * 8 + 8 <= eighths)); then line+="#[bg=#$fill] "
     elif ((i * 8 < eighths)); then line+="#[bg=#$track fg=#$fill]${partial[eighths - i * 8 - 1]}"
     else line+="#[bg=#$track] "; fi

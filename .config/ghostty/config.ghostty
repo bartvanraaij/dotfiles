@@ -4,11 +4,10 @@ font-style = Regular
 font-style-bold = Medium
 font-style-italic = Italic
 font-size = 13.5
-# macOS font smoothing, which Zed also applies; Regular looks too thin without it.
+# Thickening and blending match Zed's text rendering. theme.ghostty sets font-thicken-strength
+# per mode: Zed thickens dark text on a light background much less than light text on dark.
 font-thicken = true
-font-thicken-strength = 128
-# Linear blending with correction keeps text weight equal in dark and light themes.
-alpha-blending = linear-corrected
+alpha-blending = native
 # Alternative: "0xProto Nerd Font" (installed). It looks best with font-size 13,
 # font-thicken false, and Regular / Regular / Italic as the styles, since it has no Light weight.
 adjust-cell-height = 20%

@@ -4,6 +4,8 @@ font-style = Regular
 font-style-bold = Medium
 font-style-italic = Italic
 font-size = 13.5
+# macOS font smoothing, which Zed also applies; Regular looks too thin without it.
+font-thicken = true
 # Linear blending with correction keeps text weight equal in dark and light themes.
 alpha-blending = linear-corrected
 # Alternative: "0xProto Nerd Font" (installed). It looks best with font-size 13,

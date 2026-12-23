@@ -25,7 +25,7 @@ The user's terminal workspace is hand-built and lives in a dotfiles bare repo. K
 
 **Color scheme: GitHub (Primer) light or dark, switched with the `theme` zsh function** (`theme dark|light|toggle`, `~/.config/zsh/theme.zsh`), independent of macOS appearance (which stays light). It writes `~/.config/ghostty/theme.ghostty` (untracked, in `~/.dot/info/exclude`): dark = `GitHub Dark Default`, light = the user's `github-light-bart`; the user reloads Ghostty (Cmd+Shift+,). It also sources `tmux/theme-<mode>.conf` directly; `tmux.conf` picks the file by grepping `theme.ghostty` on load. Don't use tmux's `#{client_theme}` / `client-*-theme` hooks: Ghostty doesn't report config-reload theme changes, so they go stale. Everything else follows Ghostty:
 - nvim: `lua/config/theme.lua` maps `'background'` (from the terminal's OSC 11 answer) to `github_dark_default`/`github_light_default`, live. Needs the `hi clear` before switching (see fragile spots).
-- Claude Code `"theme": "auto"`; delta and bat detect per run; fzf, lazygit, starship, eza use the ANSI palette.
+- Claude Code `"theme": "custom:terminal"`: `~/.claude/themes/terminal.json`, written by `theme` (untracked; run `theme light` or `theme dark` when it is missing); delta and bat detect per run; fzf, lazygit, starship, eza use the ANSI palette.
 Any new tool config: support both modes, preferably by following the terminal; hex colors over ANSI names when a tool needs explicit colors.
 
 ## Dotfiles repo

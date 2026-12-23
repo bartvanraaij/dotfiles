@@ -1,7 +1,8 @@
 {
   "cleanupPeriodDays": 120,
   "env": {
-    "CLAUDE_CODE_SHELL": "/opt/homebrew/bin/bash"
+    "CLAUDE_CODE_SHELL": "/opt/homebrew/bin/bash",
+    "CLAUDE_CODE_TMUX_TRUECOLOR": "1"
   },
   "permissions": {
     "allow": [
@@ -264,7 +265,7 @@
     "mode": "tap"
   },
   "timeFormat": "24-hour",
-  "theme": "auto",
+  "theme": "custom:terminal",
   "editorMode": "normal",
   "verbose": true,
   "idleCompaction": false,

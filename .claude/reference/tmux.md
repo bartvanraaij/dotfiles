@@ -66,6 +66,7 @@ Prefix `C-a`. Status line on top; pane titles on the top border.
 | `prefix s` / `w` | session / window tree |
 | `prefix g` | open or close diffpane left of the pane |
 | `prefix C` | new window: diffpane left, Claude right |
+| `prefix W` | layout "wide": two large columns and a third one split in two; adds missing panes (`layout-wide.sh`) |
 | `prefix o` | pick a link in the pane and open it (`link-picker.sh`) |
 | `prefix u`, click on ✻ | Claude usage menu (`claude-usage-menu.sh`) |
 

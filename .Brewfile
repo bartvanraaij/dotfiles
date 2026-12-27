@@ -32,6 +32,8 @@ brew "libtiff"
 brew "openjdk"
 # Avro command-line tools and utilities
 brew "avro-tools"
+# Official Amazon AWS command-line interface
+brew "awscli"
 # Bring your existing Azure resources under the management of Terraform
 brew "aztfexport"
 # Interpreted, interactive, object-oriented programming language

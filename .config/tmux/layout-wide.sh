@@ -11,7 +11,9 @@
 # Width of columns 1 and 2 and height of pane 3, in percent of the window; the rest goes to column 3 and pane 4.
 col1=38 col2=37 row3=48
 
-pane=$1 client=$2
+pane=${1:?usage: layout-wide.sh <pane> <client>} client=$2
+# Without a valid pane tmux falls back to the active one, and the splits below would land there.
+tmux list-panes -t "$pane" >/dev/null || exit 1
 read -r count floating w h <<<"$(tmux display-message -p -t "$pane" \
   '#{window_panes} #{m:*1*,#{P:#{pane_floating_flag}}} #{window_width} #{window_height}')"
 

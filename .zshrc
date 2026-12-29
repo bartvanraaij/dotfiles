@@ -39,6 +39,8 @@ case ":$PATH:" in
 esac
 # pnpm end
 export PATH="/opt/homebrew/opt/openjdk@21/bin:$PATH"
+# Android CLI: emulators and SDK packages
+export PATH="/opt/homebrew/share/android-commandlinetools/cmdline-tools/latest/bin:$PATH"
 
 export GPG_TTY=$(tty)
 #export PATH="/opt/homebrew/opt/postgresql@16/bin:$PATH"

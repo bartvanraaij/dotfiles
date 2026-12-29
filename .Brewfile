@@ -202,6 +202,10 @@ brew "supabase/tap/supabase", trusted: true
 brew "symfony-cli/tap/symfony-cli", trusted: true
 # GPU-accelerated terminal emulator
 cask "alacritty"
+# Command-line tools for building and debugging Android apps
+cask "android-commandlinetools"
+# Android SDK component
+cask "android-platform-tools"
 # Free and open-source web browser
 cask "chromium"
 # Brings the power of Copilot coding agent directly to your terminal
